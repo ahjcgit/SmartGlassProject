@@ -6,6 +6,8 @@ Shared spatial annotations on RayNeo smart glasses — UCLA ECE M202A.
 
 [Project website](https://ahjcgit.github.io/SmartGlassProject/) · [Website source and publishing guide](website/README.md)
 
+The November 30 viewpoint study completed ten practice takes with two enrolled bottles. Visual review and nearest appearance each identified 8/8 visible targets. Fixed position identified 5/8. Visual review withheld both unsupported notes. Resume at held-out field take 1. [Results, original frames and resume instructions](spatial-annotations/experiments/context-labels/viewpoint-study/2026-11-30/README.md).
+
 The November 19 Codex-to-glasses pilot now preserves **six completed timed trials,
 three failed attempts, and four earlier qualitative snapshots**. It includes original
 frames, approximate boxes, brief visual rationales, display screenshots, separate
@@ -20,13 +22,13 @@ The November 10 Milestone 3 pilot contains **11 physical-camera trials and 229 s
 
 ## Spatial annotations application
 
-[Browse the application and setup guide](https://github.com/ahjcgit/spatial-annotations/blob/experiment/codex-glasses-latency/README.md)
+[Browse the application and setup guide](https://github.com/ahjcgit/spatial-annotations/blob/analysis/codex-glasses-results/README.md)
 
 The native Android client, FastAPI/SQLite backend, and browser companion support persistent public, private, and group notes. The current live demonstration uses RayNeo color capture and computer-hosted category detection with explicit selection of the registered object. QR UUIDs remain available for unique instance identity. Category detection alone cannot distinguish identical objects. World tracking and persistent AR anchors are not implemented.
 
 The application is the [`spatial-annotations/`](./spatial-annotations) Git submodule,
-with its own setup, tests, and history. It pins the Codex-to-glasses measurement
-experiment on `experiment/codex-glasses-latency`, which also retains the offline
+with its own setup, tests, and history. It pins the object-note viewpoint
+experiment on `analysis/codex-glasses-results`, which also retains the offline
 H0–H4 comparison and the separate live RayNeo bottle demonstration.
 
 ## Clone and run
@@ -64,7 +66,7 @@ use the application README instead.
 ## Update the experiment
 
 The submodule pins a specific commit so a checkout is reproducible. To advance it
-to the latest `experiment/codex-glasses-latency` revision configured in `.gitmodules`,
+to the latest `analysis/codex-glasses-results` revision configured in `.gitmodules`,
 run from the SmartGlassProject root:
 
 ```bash
@@ -79,6 +81,6 @@ commit and push the updated submodule pointer here.
 For this experiment branch, push in this order from the project root:
 
 ```bash
-git -C spatial-annotations push -u origin experiment/codex-glasses-latency
+git -C spatial-annotations push -u origin analysis/codex-glasses-results
 git push -u origin experiment/codex-glasses-latency
 ```
