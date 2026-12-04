@@ -6,6 +6,8 @@ Shared spatial annotations on RayNeo smart glasses — UCLA ECE M202A.
 
 [Project website](https://ahjcgit.github.io/SmartGlassProject/) · [Website source and publishing guide](website/README.md)
 
+The December 3 four-drive study includes 5 practice takes, 20 held-out row takes and 5 random-placement scenes. Across 18 operator-confirmed drive positions, the displayed visual review named 17 correctly and withheld one identity. The independent local-model replay produced 27 candidate boxes, one of which matched a reference box at IoU ≥ 0.50; that candidate had the wrong identity. Blinded row scoring remains pending. [Four-drive results, raw images and measurements](spatial-annotations/experiments/context-labels/viewpoint-study/2026-12-03-four-drives/README.md).
+
 The November 30 viewpoint study completed ten practice takes with two enrolled bottles. Visual review and nearest appearance each identified 8/8 visible targets. Fixed position identified 5/8. Visual review withheld both unsupported notes. Resume at held-out field take 1. [Results, original frames and resume instructions](spatial-annotations/experiments/context-labels/viewpoint-study/2026-11-30/README.md).
 
 The November 19 Codex-to-glasses pilot now preserves **six completed timed trials,
