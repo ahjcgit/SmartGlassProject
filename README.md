@@ -6,6 +6,8 @@ Shared spatial annotations on RayNeo smart glasses — UCLA ECE M202A.
 
 [Project website](https://ahjcgit.github.io/SmartGlassProject/) · [Website source and publishing guide](website/README.md)
 
+The December 8 unregistered-drive study tests whether notes are incorrectly assigned to a white HGST drive or a blue 250 GB WD that resembles the enrolled 1 TB WD. The portable archive includes 27 RayNeo photos, 64 marked drive appearances, the operator answer keys, and 59 of 108 planned Astra 6.2 and Sol 6.2 responses. The replay resumes from saved responses. [Dataset and replay instructions](spatial-annotations/experiments/context-labels/viewpoint-study/2026-12-08-unregistered-drives/README.md) · [Checkpoint before the extension](CHECKPOINT-2026-12-08.md)
+
 The December 6 four-drive comparison combines three local Ollama runs with thainguyen16’s Qwen 8B trace. The four models attempted the same 75 requests each and produced 233 valid replies in total. Gemma 3 12B returned only 12 valid replies after its endpoint stopped responding. The archive includes raw requests and replies, failed attempts, three smoke runs, condition-level scores and an offline dashboard. [Team results and downloads](https://github.com/ahjcgit/spatial-annotations/tree/main/experiments/drive-comparison/team-runs)
 
 The November 30 viewpoint study completed ten practice takes with two enrolled bottles. Visual review and nearest appearance each identified 8/8 visible targets. Fixed position identified 5/8. Visual review withheld both unsupported notes. Resume at held-out field take 1. [Results, original frames and resume instructions](spatial-annotations/experiments/context-labels/viewpoint-study/2026-11-30/README.md).
