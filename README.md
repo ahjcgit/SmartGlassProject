@@ -2,7 +2,15 @@
 
 Shared spatial annotations on RayNeo smart glasses — UCLA ECE M202A.
 
-## Experiment and current results
+## Primary deliverable: access-controlled drive labels on RayNeo
+
+When Alice and Bob view the same drive, Alice should see the name and private status. Bob should see the name alone. The paired experiment fixes drive identity and changes the authenticated viewer. It measures per-drive attribution, disclosure during handoff, Android frame delivery and wearer readback. The software pilot passed 24/24 views. Physical readback is pending. [Protocol, lab command and pilot evidence](https://github.com/ahjcgit/spatial-annotations/tree/main/experiments/access-controlled-drives)
+
+## Extension: recognizing visually ambiguous drives
+
+VLMs supply a candidate identity when visible evidence is weak or a new drive resembles a registered one. The backend remains responsible for permissions. [Twenty-repeat comparison and coverage of obscured labels](https://github.com/ahjcgit/spatial-annotations/tree/main/experiments/drive-comparison/team-runs/astra-sol-15/n20)
+
+### Earlier experiments
 
 [Project website](https://ahjcgit.github.io/SmartGlassProject/) · [Website source and publishing guide](website/README.md)
 
