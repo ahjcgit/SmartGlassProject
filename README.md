@@ -6,7 +6,7 @@ Shared spatial annotations on RayNeo smart glasses — UCLA ECE M202A.
 
 [Project website](https://ahjcgit.github.io/SmartGlassProject/) · [Website source and publishing guide](website/README.md)
 
-The December 10 Whitebinder repeat adds 52 vision-model replies on paired catalog and reference-sheet conditions. [Analysis and supporting traces](https://github.com/ahjcgit/spatial-annotations/blob/main/experiments/drive-comparison/ANALYSIS.md) · [Whitebinder per-case scores](https://github.com/ahjcgit/spatial-annotations/tree/main/experiments/drive-comparison/team-runs/whitebinder-2026-12-10)
+The December 10 local VLM runs add 52 vision-model replies on paired catalog and reference-sheet conditions. [Analysis and supporting traces](https://github.com/ahjcgit/spatial-annotations/blob/main/experiments/drive-comparison/ANALYSIS.md) · [Local VLM per-case scores](https://github.com/ahjcgit/spatial-annotations/tree/main/experiments/drive-comparison/team-runs/local-vlm-2026-12-10)
 
 The December 8 unregistered-drive study tests whether notes are incorrectly assigned to a white HGST drive or a blue 250 GB WD that resembles the enrolled 1 TB WD. The portable archive includes 27 RayNeo photos, 64 marked drive appearances, the operator answer keys, and all 108 Astra 6.2 and Sol 6.2 responses. The completed study also includes 108 local Gemma replies. [Dataset and replay instructions](spatial-annotations/experiments/context-labels/viewpoint-study/2026-12-08-unregistered-drives/README.md) · [Checkpoint before the extension](CHECKPOINT-2026-12-08.md)
 
