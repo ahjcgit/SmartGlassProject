@@ -6,7 +6,9 @@ Shared spatial annotations on RayNeo smart glasses — UCLA ECE M202A.
 
 [Project website](https://ahjcgit.github.io/SmartGlassProject/) · [Website source and publishing guide](website/README.md)
 
-The December 8 unregistered-drive study tests whether notes are incorrectly assigned to a white HGST drive or a blue 250 GB WD that resembles the enrolled 1 TB WD. The portable archive includes 27 RayNeo photos, 64 marked drive appearances, the operator answer keys, and 59 of 108 planned Astra 6.2 and Sol 6.2 responses. The replay resumes from saved responses. [Dataset and replay instructions](spatial-annotations/experiments/context-labels/viewpoint-study/2026-12-08-unregistered-drives/README.md) · [Checkpoint before the extension](CHECKPOINT-2026-12-08.md)
+The December 10 Whitebinder repeat adds 52 vision-model replies on paired catalog and reference-sheet conditions. [Analysis and supporting traces](https://github.com/ahjcgit/spatial-annotations/blob/main/experiments/drive-comparison/ANALYSIS.md) · [Whitebinder per-case scores](https://github.com/ahjcgit/spatial-annotations/tree/main/experiments/drive-comparison/team-runs/whitebinder-2026-12-10)
+
+The December 8 unregistered-drive study tests whether notes are incorrectly assigned to a white HGST drive or a blue 250 GB WD that resembles the enrolled 1 TB WD. The portable archive includes 27 RayNeo photos, 64 marked drive appearances, the operator answer keys, and all 108 Astra 6.2 and Sol 6.2 responses. The completed study also includes 108 local Gemma replies. [Dataset and replay instructions](spatial-annotations/experiments/context-labels/viewpoint-study/2026-12-08-unregistered-drives/README.md) · [Checkpoint before the extension](CHECKPOINT-2026-12-08.md)
 
 The December 6 four-drive comparison combines three local Ollama runs with thainguyen16’s Qwen 8B trace. The four models attempted the same 75 requests each and produced 233 valid replies in total. Gemma 3 12B returned only 12 valid replies after its endpoint stopped responding. The archive includes raw requests and replies, failed attempts, three smoke runs, condition-level scores and an offline dashboard. [Team results and downloads](https://github.com/ahjcgit/spatial-annotations/tree/main/experiments/drive-comparison/team-runs)
 
@@ -26,13 +28,13 @@ The November 10 Milestone 3 pilot contains **11 physical-camera trials and 229 s
 
 ## Spatial annotations application
 
-[Browse the application and setup guide](https://github.com/ahjcgit/spatial-annotations/blob/analysis/codex-glasses-results/README.md)
+[Browse the application and setup guide](https://github.com/ahjcgit/spatial-annotations/blob/main/README.md)
 
 The native Android client, FastAPI/SQLite backend, and browser companion support persistent public, private, and group notes. The current live demonstration uses RayNeo color capture and computer-hosted category detection with explicit selection of the registered object. QR UUIDs remain available for unique instance identity. Category detection alone cannot distinguish identical objects. World tracking and persistent AR anchors are not implemented.
 
 The application is the [`spatial-annotations/`](./spatial-annotations) Git submodule,
 with its own setup, tests, and history. It pins the object-note viewpoint
-experiment on `analysis/codex-glasses-results`, which also retains the offline
+experiment on `main`, which also retains the offline
 H0–H4 comparison and the separate live RayNeo bottle demonstration.
 
 ## Clone and run
@@ -70,7 +72,7 @@ use the application README instead.
 ## Update the experiment
 
 The submodule pins a specific commit so a checkout is reproducible. To advance it
-to the latest `analysis/codex-glasses-results` revision configured in `.gitmodules`,
+to the latest `main` revision configured in `.gitmodules`,
 run from the SmartGlassProject root:
 
 ```bash
@@ -82,9 +84,4 @@ git commit -m "Update spatial annotations experiment"
 Commit and push code changes from inside the experiment repository first, then
 commit and push the updated submodule pointer here.
 
-For this experiment branch, push in this order from the project root:
-
-```bash
-git -C spatial-annotations push -u origin analysis/codex-glasses-results
-git push -u origin experiment/codex-glasses-latency
-```
+Once the application changes are on its `main` branch, advance the parent pin with the commands above and push the parent commit to `main`.
