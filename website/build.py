@@ -3,6 +3,13 @@ import argparse,csv,hashlib,io,json,shutil,statistics
 from pathlib import Path
 ROOT=Path(__file__).resolve().parent
 
+QWEN_EXAMPLE_FILES = (
+    '2b-scene01.json', '4b-scene01.json', '8b-scene04.json',
+    '4b-scene01-truth.webp', '4b-scene01-names-only.webp',
+    '4b-scene01-front-only.webp', '4b-scene01-all-views.webp',
+    '8b-scene04-front-only.webp', '8b-scene04-all-views.webp',
+)
+
 def snapshot(pilot):
     summary=json.loads((pilot/'report/summary.json').read_text())
     audit=json.loads((pilot/'annotation-audit.json').read_text())
@@ -42,6 +49,9 @@ def build():
     (out/'pilot.html').write_text(rendered)
     for name in ('index.html','qwen-reference-followup.html','project.css'):
         shutil.copyfile(ROOT/name,out/name)
+    (out/'trace-examples').mkdir(exist_ok=True)
+    for name in QWEN_EXAMPLE_FILES:
+        shutil.copyfile(ROOT/'trace-examples'/name, out/'trace-examples'/name)
     (out/'figures').mkdir(exist_ok=True)
     for name in ('alice','bob','before','covered'):
         shutil.copyfile(ROOT/'figures'/f'{name}.webp',out/'figures'/f'{name}.webp')

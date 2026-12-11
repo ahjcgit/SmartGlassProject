@@ -1,5 +1,6 @@
 """Check the public build's links, evidence arithmetic and deployment boundary."""
 import csv,json,statistics
+from build import QWEN_EXAMPLE_FILES
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -49,7 +50,7 @@ for model in ('nanodet','yolox_s'):
         rates=[r['hit_rate_iou50'] for r in rows if r['model']==model and r['object_id']==obj]
         assert len(rates)==5 and statistics.mean(rates)==s['condition_means'][model][obj]
 assert len(list(csv.DictReader((out/'data/trial-metrics.csv').open())))==33
-assert {str(p.relative_to(out)) for p in out.rglob('*') if p.is_file()}=={'index.html','qwen-reference-followup.html','project.css','pilot.html','presentation.pdf','midterm.pdf',*(f'figures/{name}.webp' for name in ('alice','bob','before','covered')),'styles.css','app.js','.nojekyll','data/results.json','data/trial-metrics.csv'}
+assert {str(p.relative_to(out)) for p in out.rglob('*') if p.is_file()}=={*(f'trace-examples/{name}' for name in QWEN_EXAMPLE_FILES),'index.html','qwen-reference-followup.html','project.css','pilot.html','presentation.pdf','midterm.pdf',*(f'figures/{name}.webp' for name in ('alice','bob','before','covered')),'styles.css','app.js','.nojekyll','data/results.json','data/trial-metrics.csv'}
 for word in ('password','access_token','refresh_token','192.168.','127.0.0.1','note_text'):
     assert word not in (out/'data/results.json').read_text().lower(),word
 assert (out/'presentation.pdf').read_bytes()==(ROOT/'website/Revised_final_presentation.pptx.pdf').read_bytes()

@@ -20,9 +20,37 @@
 <tr><th scope="row">Qwen3-VL 8B</th><td>170/306 (55.6%)</td><td>221/306 (72.2%)</td><td>68/306 (22.2%)</td></tr>
 </tbody>
 </table>
+<p><a href="#matched-traces">Inspect three matched examples from pass 1</a></p>
 <h2>Where did the score drop?</h2>
 <p>With one front sheet, 8B correctly labeled 51 more drive appearances (+16.7 percentage points) and still located all 306. Adding angled and back sheets reduced correctly labeled appearances from 221 to 68 and matched boxes from 306 to 170. Some of the loss came from failing to locate a drive at all.</p>
 <p>The smaller models also lost locations. From catalog only to three sheets, matched boxes fell from 306 to 34 for 2B and from 272 to 68 for 4B. These measurements distinguish localization from labeling. They do not establish why adding images changed the boxes.</p>
+<section id="matched-traces">
+<h2>What changed on the same photo?</h2>
+<p>These three examples come from pass 1. Each compares the same model and target under all three reference conditions. The counts of matched boxes and correct labels in each example were identical across all 17 passes. The pictures show the recorded boxes on a crop of the original target. A box counts as matched when its overlap with a marked drive reaches 0.50 intersection over union.</p>
+
+<h3 id="trace-4b">4B · Four boxes spread across the drives became four boxes in one band</h3>
+<p>Scene 01 contains four drives in two rows. Qwen3.5 4B returned four detections every time. With the catalog alone, all four landed on the correct drives with the correct labels. One front sheet reduced that to two. With three sheets, all four predicted boxes began at nearly the same height and none overlapped a marked drive enough to count.</p>
+<div class="trace-panels">
+<figure><figcaption><strong>Operator’s marked drives</strong><span>Expected locations and IDs</span></figcaption><img loading="lazy" width="702" height="544" src="trace-examples/4b-scene01-truth.webp" alt="Four marked drives in two rows. From left to right, B and A are above C and D."></figure>
+<figure><figcaption><strong>Catalog only</strong><span>4/4 located · 4/4 labeled correctly</span></figcaption><img loading="lazy" width="702" height="544" src="trace-examples/4b-scene01-names-only.webp" alt="The four predicted boxes follow the two rows and identify all four drives correctly."></figure>
+<figure><figcaption><strong>One front sheet</strong><span>2/4 located · 2/4 labeled correctly</span></figcaption><img loading="lazy" width="702" height="544" src="trace-examples/4b-scene01-front-only.webp" alt="Four boxes are closer together vertically. Only two still match marked drives."></figure>
+<figure><figcaption><strong>Three sheets</strong><span>0/4 located · 0/4 labeled correctly</span></figcaption><img loading="lazy" width="702" height="544" src="trace-examples/4b-scene01-all-views.webp" alt="Four overlapping boxes run left to right through the middle of the scene. None matches a drive at the scoring threshold."></figure>
+</div>
+<p><a href="trace-examples/4b-scene01.json">Inspect the three 4B replies, expected boxes and scores (JSON)</a></p>
+
+<h3 id="trace-8b">8B · The box stayed on the blue WD, but the label changed</h3>
+<p>On scene 04, Qwen3-VL 8B located all three drives under every condition. It labeled 1/3 correctly with the catalog, 3/3 with the front sheet and 2/3 with three sheets. The one lost label belonged to the blue WD at the bottom. The model’s recorded cue changed from “blue label with ‘1.0TB’ visible” to “white label with Seagate and 500 GB.” The latter description belongs to drive D. The operator marked this drive A.</p>
+<div class="trace-panels">
+<figure><figcaption><strong>One front sheet</strong><span>3/3 located · 3/3 labeled correctly</span></figcaption><img loading="lazy" width="534" height="582" src="trace-examples/8b-scene04-front-only.webp" alt="The box around the lower blue WD is labeled A. The other two drives are labeled B and C."></figure>
+<figure><figcaption><strong>Three sheets</strong><span>3/3 located · 2/3 labeled correctly</span></figcaption><img loading="lazy" width="534" height="582" src="trace-examples/8b-scene04-all-views.webp" alt="A box still overlaps the lower blue WD but now carries D. The other drives retain B and C."></figure>
+</div>
+<p><a href="trace-examples/8b-scene04.json">Inspect the three 8B replies, expected boxes and scores (JSON)</a></p>
+
+<h3 id="trace-2b">2B · One front sheet produced a duplicate detection</h3>
+<p>On the same four-drive photo as 4B, Qwen3-VL 2B labeled all 4/4 drives correctly from the catalog. With one front sheet it returned drive D twice at exactly the same coordinates, <code>[598, 542, 900, 992]</code> on the model’s 0–1,000 scale. Only 1/4 drives had a matched box, and 0/4 had a correct label. With three sheets the reply contained A, B, C and D once each, but 0/4 boxes matched. Producing all four catalog names still left every drive without a correctly placed label.</p>
+<p><a href="trace-examples/2b-scene01.json">Inspect the three 2B replies, expected boxes and scores (JSON)</a></p>
+<p class="caption">Each attachment includes the exact response text, the stored score, the ordered input image hashes, and the line number and hash of each record in the frozen archive. The examples illustrate different errors. The table above gives their aggregate effect across all five scenes.</p>
+</section>
 <h2>What the 17 passes cover</h2>
 <p>All 765 replies in this five-scene comparison could be scored. A correct placement required a box overlap of at least 0.50 intersection over union, the right drive ID and the right note key. Counts repeated exactly on each fixed-seed pass. The five distinct photos limit conclusions about new layouts.</p>
 <p>The full snapshot contains 6,747 replies across 52 photos. All three models completed the same 17 passes (6,579 replies). Another 168 replies from pass 18 are archived separately from the matched comparison. This study used local Ollama with Q4_K_M weights, temperature 0 and seed 42. Its denominator is 306 drive appearances per condition. The presentation’s 20-pass Qwen run used vLLM and scored 360 per condition.</p>

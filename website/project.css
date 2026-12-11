@@ -33,3 +33,8 @@ details{max-width:84ch;margin:1rem 0;color:var(--muted)}
 summary{cursor:pointer;color:var(--link)}
 table + h2{margin-top:2rem}
 @media(max-width:650px){tbody td{white-space:normal}.topline nav{row-gap:.65rem}}
+
+.trace-panels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.25rem;max-width:50rem;margin:1rem 0}
+.trace-panels figcaption{display:block}.trace-panels figcaption span{display:block}
+#matched-traces{margin-bottom:2rem}#matched-traces code{overflow-wrap:anywhere}
+@media(max-width:650px){.trace-panels{grid-template-columns:1fr;max-width:30rem}}
