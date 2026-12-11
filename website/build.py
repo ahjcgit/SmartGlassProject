@@ -1,5 +1,6 @@
 """Build the Pages site from a public, aggregate-only result snapshot (stdlib)."""
 import argparse,csv,hashlib,io,json,shutil,statistics
+import os,re,subprocess
 from pathlib import Path
 ROOT=Path(__file__).resolve().parent
 
@@ -47,7 +48,15 @@ def build():
         for obj,rate in values.items():rendered=rendered.replace('{{'+model+'_'+obj+'}}',f'{rate*100:.1f}')
     assert '{{' not in rendered and '<!-- RESULT_ROWS -->' not in rendered
     (out/'pilot.html').write_text(rendered)
-    for name in ('index.html','qwen-reference-followup.html','project.css'):
+    homepage = (ROOT/'index.html').read_text()
+    revision = os.environ.get('GITHUB_SHA')
+    if not revision and (ROOT.parent/'.git').exists():
+        revision = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT.parent, text=True).strip()
+    version_link = ''
+    if revision and re.fullmatch(r'[0-9a-f]{40}', revision):
+        version_link = f' · <a href="https://github.com/ahjcgit/SmartGlassProject/commit/{revision}">Site revision {revision[:8]}</a>'
+    (out/'index.html').write_text(homepage.replace('<!-- build-revision -->', version_link))
+    for name in ('qwen-reference-followup.html','project.css'):
         shutil.copyfile(ROOT/name,out/name)
     (out/'trace-examples').mkdir(exist_ok=True)
     for name in QWEN_EXAMPLE_FILES:
@@ -57,6 +66,9 @@ def build():
         shutil.copyfile(ROOT/'figures'/f'{name}.webp',out/'figures'/f'{name}.webp')
     shutil.copyfile(ROOT/'Revised_final_presentation.pptx.pdf',out/'presentation.pdf')
     shutil.copyfile(ROOT/'P10-M202A-Midterm-Checkpoint.pdf',out/'midterm.pdf')
+    decks = ROOT.parent / 'documents'
+    shutil.copyfile(decks / 'P10-M202A-Midterm-Checkpoint.pptx', out / 'midterm-checkpoint.pptx')
+    shutil.copyfile(decks / 'Revised_final_presentation (1).pptx', out / 'final-presentation.pptx')
     for name in ('styles.css','app.js'):shutil.copyfile(ROOT/name,out/name)
     shutil.copyfile(ROOT/'results.json',out/'data/results.json')
     with (out/'data/trial-metrics.csv').open('w',newline='') as f:

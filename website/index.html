@@ -21,7 +21,7 @@
 <figure><figcaption><strong>Bob</strong><span>Drive name only</span></figcaption><img src="figures/bob.webp" width="620" height="362" alt="Bob’s view of the same frame shows the two drive names without either private status."></figure>
 </div>
 <p class="caption">Same capture and Astra prediction, two account-specific overlays. The registered 1 TB WD is on the right. The unfamiliar 250 GB WD in the middle stays unlabeled in this trial.</p>
-<div class="actions"><a class="button" href="presentation.pdf">Read the presentation <span>(PDF)</span></a><a href="https://github.com/ahjcgit/SmartGlassProject">Project repository ↗</a></div>
+<div class="actions"><a class="button" href="presentation.pdf">Final presentation <span>(PDF · Dec 11, 2026 revision)</span></a><a href="https://github.com/ahjcgit/SmartGlassProject">Project repository ↗</a></div>
 <section id="problem"><h2>Why it matters and what makes it hard</h2>
 <p>How can smart glasses reliably associate and display shared annotations for specific physical objects?</p>
 <div class="cols">
@@ -30,6 +30,9 @@
 <div><h3>Success criteria</h3><ul><li>Retrieve persistent notes for registered objects</li><li>Enforce public, private and group visibility</li><li>Evaluate detection reliability, retrieval latency and correct object association</li></ul></div>
 </div>
 </section>
+<section id="prior-work"><h2>Prior work and our contribution</h2>
+<p>QR markers give a physical object a stable identifier. SIFT can match visible features across views, while detectors such as NanoDet and YOLOX-S propose object locations. The RayNeo Android platform supplies camera and display interfaces. Our contribution is the step from a detected instance to an authorized note on that instance, plus a study that scores location, identity and disclosure separately. A wrong public name on the wrong drive is a placement failure even when the permission check succeeds.</p>
+<p><a href="https://github.com/ahjcgit/spatial-annotations/blob/cb920cb254125c0b887d9c80295d63c46c2f762a/docs/RESEARCH.md">Hardware and SDK references</a> · <a href="https://github.com/ahjcgit/spatial-annotations/blob/cb920cb254125c0b887d9c80295d63c46c2f762a/experiments/drive-comparison/README.md">Visual baselines and model provenance</a></p></section>
 <section id="system"><h2>Primary pipeline · From detection to an authorized label</h2>
 <figure class="diagram"><svg viewBox="0 0 960 290" role="img" aria-label="The smart glasses send camera frames to QR or SIFT matching, which gives the FastAPI backend an object ID and box. The backend reads annotations from SQLite and returns the permitted ones to the glasses and the browser companion." font-family="Inter,system-ui,sans-serif">
 <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8edac6"/></marker></defs>
@@ -85,6 +88,7 @@
 <tr><th scope="row">NanoDet + Squeeze<wbr>Net</th><td>136.4 ms</td><td>20.78 ms</td><td>20.14 ms</td></tr>
 </tbody>
 </table>
+<p class="caption">The extended audit adds 2,580 Qwen recognition calls to the original audit. Across the expanded set, 0/13,400 checked Bob outputs contained private status. The archived replies reproduce Qwen’s 308/1,040 exact trials per viewer. <a href="https://github.com/ahjcgit/spatial-annotations/tree/fe81166b1e08f2c465eccbedc7b59298ab3c2262/experiments/access-controlled-drives/stress-20-qwen">20-pass vLLM replies, viewer payloads and scoring code</a></p>
 <p><a href="presentation.pdf#page=5">Final six-method comparison</a> · <a href="https://github.com/ahjcgit/spatial-annotations/tree/6c3f1cfe3bff92a87d5d4288715073dedb4bc4ae/experiments/access-controlled-drives/stress-20">Original permission audit, control and traces</a></p>
 </section>
 <section id="recognition">
@@ -168,15 +172,19 @@
 <details><summary>Earlier single-pass Qwen pilots</summary><p>On the same five target scenes, two Qwen3-VL 8B pilots moved in opposite directions with three sheets. Correct notes went from 4/18 to 0/18 in one run and from 5/18 to 15/18 in the other. Runtime and precision differed between runs.</p></details>
 </section>
 <section id="resources"><h2>Reproduce the project</h2>
-<ul><li><a href="presentation.pdf">Revised final presentation (PDF)</a></li>
+<p>Start with the 24-view software test, then regrade the saved model replies on a CPU. The guide names the data, configuration, scoring script and expected output for each result.</p>
+<ul><li><a href="https://github.com/ahjcgit/SmartGlassProject/blob/final-submission/REPRODUCING.md">Fresh-clone installation, offline replay and dataset guide</a></li>
+<li><a href="https://github.com/ahjcgit/SmartGlassProject/tree/final-submission">Repository version submitted for grading</a></li>
+<li><a href="presentation.pdf">Final presentation · December 11, 2026 revision (PDF)</a> · <a href="final-presentation.pptx">Editable final slides (PPTX)</a></li>
+<li><a href="midterm.pdf">Midterm checkpoint · November 12, 2026 (PDF)</a> · <a href="midterm-checkpoint.pptx">Editable midterm slides (PPTX)</a></li>
 <li><a href="https://github.com/ahjcgit/spatial-annotations/blob/6c3f1cfe3bff92a87d5d4288715073dedb4bc4ae/experiments/access-controlled-drives/WEB.md">Run the Alice/Bob browser experiment</a></li>
 <li><a href="https://github.com/ahjcgit/spatial-annotations/blob/6c3f1cfe3bff92a87d5d4288715073dedb4bc4ae/experiments/access-controlled-drives/GLASSES.md">Install the Android app and test the glasses</a></li>
 <li><a href="pilot.html">Earlier detector pilot · 11 trials, 229 frames</a></li></ul>
 <h3>Next steps</h3><p>Test more drive layouts and unfamiliar lookalikes in the field, measure wearer readback, and reduce inference latency while retaining correct attribution.</p></section>
-<section id="links"><h2>Additional links</h2>
-<ul><li><a href="midterm.pdf">Midterm checkpoint presentation (PDF)</a></li></ul></section>
+
 <section id="team"><h2>Team contributions</h2>
-<ul><li><strong>Alex Chang</strong>: System design, implementation, testing</li>
-<li><strong>Thai Nguyen</strong>: Backend development, VLM testing</li>
-<li><strong>Ryan Zdral</strong>: VLM testing, validation, analysis</li></ul></section>
-</main><footer class="wrap">UCLA ECE M202A · Shared Spatial Annotations with Smart Glasses</footer></body></html>
+<ul><li><strong>Alex Chang</strong> designed, implemented and tested the detection-to-authorized-label pipeline and the browser and Android interfaces.</li>
+<li><strong>Thai Nguyen</strong> developed backend improvements and tested vision-language models, including the 75-request Qwen pilot and separate 2,580-call vLLM stress test.</li>
+<li><strong>Ryan Zdral</strong> tested vision-language models, validated results and analyzed the recognition comparisons in the final presentation.</li></ul></section>
+<p><a href="https://github.com/ahjcgit/SmartGlassProject/blob/final-submission/CONTRIBUTIONS.md">Contributions and software credits</a> · <a href="https://github.com/ahjcgit/spatial-annotations/blob/cb920cb254125c0b887d9c80295d63c46c2f762a/THIRD_PARTY_NOTICES.md">Third-party notices</a></p>
+</main><footer class="wrap">UCLA ECE M202A · Shared Spatial Annotations with Smart Glasses <span id="build-revision"><!-- build-revision --></span></footer></body></html>

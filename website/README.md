@@ -1,6 +1,6 @@
 # Experiment website
 
-The course project homepage presents the revised final presentation, account-specific drive labels, and the recognition experiments. The four overlay and before/after images in `website/figures/` come from the uploaded PDF. The build publishes that same PDF as `presentation.pdf`. The November detector pilot is archived at `pilot.html` with its original interactive results table and downloads. The homepage leads with the detection-to-authorized-label pipeline and its six-method comparison. Phase 2 contains the recognition experiments from the final slides. The separate qwen-reference-followup.html page uses the 17 matched local passes for exploratory analysis. The matched examples on that page contain model responses and scored boxes from pass 1. To regenerate their JSON attachments and annotated figures with the pinned experiment submodule, run `website/export_qwen_examples.py` with Python and Pillow. Both pages work without JavaScript.
+The course project homepage presents the revised final presentation, account-specific drive labels, and the recognition experiments. The four overlay and before/after images in `website/figures/` come from the uploaded PDF. The build publishes that same PDF as `presentation.pdf`, the midterm PDF as `midterm.pdf`, and both original PowerPoint files from `documents/` as downloadable PPTX files. The November detector pilot is archived at `pilot.html` with its original interactive results table and downloads. The homepage leads with the detection-to-authorized-label pipeline and its six-method comparison. Phase 2 contains the recognition experiments from the final slides. The separate qwen-reference-followup.html page uses the 17 matched local passes for exploratory analysis. The matched examples on that page contain model responses and scored boxes from pass 1. To regenerate their JSON attachments and annotated figures with the pinned experiment submodule, run `website/export_qwen_examples.py` with Python and Pillow. Both pages work without JavaScript.
 
 ## Preview and validate
 
@@ -29,10 +29,10 @@ All detector accuracy and placement values currently use 18 original user annota
 
 ## Publish
 
-GitHub Actions builds and checks pull requests. Changes to `website/` (including its presentation PDF) or the workflow on `main` deploy only the generated `site/` directory. The application submodule is not required to build the website; its checked-in evidence snapshot is sufficient.
+GitHub Actions builds and checks pull requests. Changes under `website/` or to the workflow on `main` deploy the generated `site/` directory. For a later change confined to `documents/`, dispatch the existing Pages workflow to refresh the public slide downloads. The application submodule is not required to build the website; its checked-in evidence snapshot is sufficient.
 
 One-time repository setup: **Settings → Pages → Build and deployment → Source: GitHub Actions**. This requires an owner, maintainer, or account with permission to manage Pages settings. If Pages is disabled, the build can pass while the deployment fails until that setting is enabled. After enabling, rerun the failed deployment or dispatch **Build and deploy experiment website** from Actions.
 
 Expected URL: https://ahjcgit.github.io/SmartGlassProject/
 
-The final report pins the covered-drive release `6c3f1cfe3bff92a87d5d4288715073dedb4bc4ae`. The archived pilot uses its original evidence revision. The website update does not change the parent repository's submodule pointer.
+The parent grading tag is `final-submission`. The homepage footer links its build commit. The submitted application pin includes the original permission audit, the expanded 20-pass Qwen evidence and the independent 17-pass snapshot. Historical report links keep their original evidence revisions.
