@@ -48,6 +48,7 @@
 </g>
 </svg></figure>
 <ol class="flow"><li><strong>Capture</strong>The Kotlin Android client captures a frame on the RayNeo X3 Pro.</li><li><strong>Identify</strong>The host returns an object ID and a bounding box using a QR marker or SIFT feature matching.</li><li><strong>Retrieve</strong>FastAPI looks up persistent notes in SQLite and filters public, group and private records for the current account.</li><li><strong>Display</strong>The Android client draws the permitted label in both eye views. Switching wearer clears the previous frame.</li></ol>
+<p>The browser companion is where users register objects, print QR markers, write public, private or group notes and manage group membership. A study page in the same browser interface lets a signed-in wearer run QR or SIFT recognition on a sample or uploaded photo, see only their permitted labels drawn on the image and switch wearers, which clears the view.</p>
 <p>The browser companion passed four account-switch checks. Seven Android emulator captures exercised QR, appearance matching, unknown markers and blank frames. Physical wearer readback and optical alignment on the final drive setup still need field validation.</p>
 <p>A separate <a href="https://github.com/ahjcgit/spatial-annotations/tree/backend-tweaks">backend improvements branch ↗</a> hardens the server for shared use, improving security and responsiveness under concurrent requests.</p>
 </section>
