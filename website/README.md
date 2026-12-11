@@ -1,6 +1,6 @@
 # Experiment website
 
-The course project homepage presents the revised final presentation, account-specific drive labels, and the recognition experiments. The four overlay and before/after images in `website/figures/` come from the uploaded PDF. The build publishes that same PDF as `presentation.pdf`. The November detector pilot is archived at `pilot.html` with its original interactive results table and downloads. The final homepage works without JavaScript.
+The course project homepage presents the revised final presentation, account-specific drive labels, and the recognition experiments. The four overlay and before/after images in `website/figures/` come from the uploaded PDF. The build publishes that same PDF as `presentation.pdf`. The November detector pilot is archived at `pilot.html` with its original interactive results table and downloads. The homepage leads with the detection-to-authorized-label pipeline and its six-method comparison. Phase 2 contains the recognition experiments from the final slides. The separate qwen-reference-followup.html page uses the 17 matched local passes for exploratory analysis. Both pages work without JavaScript.
 
 ## Preview and validate
 

@@ -7,12 +7,13 @@
 <link rel="stylesheet" href="project.css">
 </head><body>
 <a class="skip" href="#main">Skip to project</a>
-<header><div class="wrap topline"><span>UCLA ECE M202A · Project 10</span><nav aria-label="Project"><a href="#problem">Problem</a><a href="#system">System</a><a href="#results">Results</a><a href="#recognition">Recognition</a><a href="#resources">Resources</a></nav></div></header>
+<header><div class="wrap topline"><span>UCLA ECE M202A · Project 10</span><nav aria-label="Project"><a href="#problem">Problem</a><a href="#system">Pipeline</a><a href="#results">Access-control results</a><a href="#recognition">Phase 2</a><a href="#resources">Resources</a></nav></div></header>
 <main id="main" class="wrap">
 <h1>Shared Spatial Annotations<br> with Smart Glasses</h1>
 <p class="byline">Alex Chang · Thai Nguyen · Ryan Zdral</p>
-<p class="lead">Can smart glasses retrieve persistent, access-controlled annotations associated with specific physical objects?</p>
-<p>Digital notes are often disconnected from the physical objects they describe. We built a prototype for contextual notes in collaborative environments: the glasses identify a registered object and show the shared annotations the wearer has permission to read.</p>
+<p class="lead">Our primary goal is to detect a physical drive and display the label its wearer is authorized to see.</p>
+<p>Alice, the administrator, can see the drive name and its private status, such as “Backup.” Bob can see the name alone. With the correct drive identity supplied, both accounts received their expected labels in all 1,040 trials per viewer. The harder step was placing each label on the right drive.</p>
+<p><a href="#results">Primary pipeline results</a> · <a href="#recognition">Phase 2 extension: recognizing lookalike and obscured drives</a></p>
 <ol class="flow steps"><li><strong>Physical object</strong>A registered item in a shared space, such as lab equipment.</li><li><strong>Object identification</strong>The specific instance, not just its category.</li><li><strong>Shared annotation</strong>Persistent notes, filtered by who is looking.</li></ol>
 <p>Our test case is a shared lab bench of hard drives. Drives can look alike even when one holds a backup and another has failed, and a maintenance note for one wearer may be private to another.</p>
 <div class="pair">
@@ -29,7 +30,7 @@
 <div><h3>Success criteria</h3><ul><li>Retrieve persistent notes for registered objects</li><li>Enforce public, private and group visibility</li><li>Evaluate detection reliability, retrieval latency and correct object association</li></ul></div>
 </div>
 </section>
-<section id="system"><h2>From camera frame to authorized label</h2>
+<section id="system"><h2>Primary pipeline · From detection to an authorized label</h2>
 <figure class="diagram"><svg viewBox="0 0 960 290" role="img" aria-label="The smart glasses send camera frames to QR or SIFT matching, which gives the FastAPI backend an object ID and box. The backend reads annotations from SQLite and returns the permitted ones to the glasses and the browser companion." font-family="Inter,system-ui,sans-serif">
 <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8edac6"/></marker></defs>
 <g fill="#172126" stroke="#598c83" stroke-width="1.5">
@@ -49,38 +50,122 @@
 </svg></figure>
 <ol class="flow"><li><strong>Capture</strong>The Kotlin Android client captures a frame on the RayNeo X3 Pro.</li><li><strong>Identify</strong>The host returns an object ID and a bounding box using a QR marker or SIFT feature matching.</li><li><strong>Retrieve</strong>FastAPI looks up persistent notes in SQLite and filters public, group and private records for the current account.</li><li><strong>Display</strong>The Android client draws the permitted label in both eye views. Switching wearer clears the previous frame.</li></ol>
 <p>The browser companion is where users register objects, print QR markers, write public, private or group notes and manage group membership. A study page in the same browser interface lets a signed-in wearer run QR or SIFT recognition on a sample or uploaded photo, see only their permitted labels drawn on the image and switch wearers, which clears the view.</p>
+<p>For the unmarked-drive comparisons, NanoDet and YOLOX-S proposed boxes. SqueezeNet encoded each crop, and the closest registered reference by cosine similarity supplied the identity. SIFT instead matched local image features and used RANSAC to check their geometric fit. Each method supplied an identity to the same label lookup.</p>
 <p>The browser companion passed four account-switch checks. Seven Android emulator captures exercised QR, appearance matching, unknown markers and blank frames. Physical wearer readback and optical alignment on the final drive setup still need field validation.</p>
 <p>A separate <a href="https://github.com/ahjcgit/spatial-annotations/tree/backend-tweaks">backend improvements branch ↗</a> hardens the server for shared use, improving security and responsiveness under concurrent requests.</p>
 </section>
-<section id="results"><h2>Permissions held. Identification determined placement.</h2>
-<p class="finding"><strong>0 / 10,820</strong> checked Bob outputs contained private status. When the correct identity was supplied, both accounts received the expected labels in all 1,040 trials.</p>
-<p>Each method saw the same 52 photos over 20 passes. We scored each prediction twice, once as Alice and once as Bob. A trial passed when every expected label landed on the correct drive with no extra labels in the scored area. Whole scenes were scored across the frame; designated-position photos were scored at the marked position.</p>
-<table><caption>Correct labels per viewer and mean recognition time at the comparison settings</caption><thead><tr><th scope="col">Method</th><th scope="col">Alice</th><th scope="col">Bob</th><th scope="col">Time</th></tr></thead><tbody>
-<tr><th scope="row">Astra 6.2</th><td>883/1,040</td><td>883/1,040</td><td>10.70 s</td></tr>
-<tr><th scope="row">Sol 6.2</th><td>844/1,040</td><td>844/1,040</td><td>9.48 s</td></tr>
-<tr><th scope="row">SIFT</th><td>440/1,040</td><td>440/1,040</td><td>80.9 ms</td></tr>
-<tr><th scope="row">YOLOX-S + Squeeze<wbr>Net</th><td>220/1,040</td><td>220/1,040</td><td>258.8 ms</td></tr>
-<tr><th scope="row">NanoDet + Squeeze<wbr>Net</th><td>180/1,040</td><td>180/1,040</td><td>136.4 ms</td></tr>
-</tbody></table>
-<p class="caption">The identical Alice/Bob counts reflect the shared recognition result. Each account had its own expected text. The host timed recognition and note lookup separately. For Astra, the mean lookup took 12.17 ms for Alice and 11.80 ms for Bob.</p>
-<p><a href="https://github.com/ahjcgit/spatial-annotations/tree/6c3f1cfe3bff92a87d5d4288715073dedb4bc4ae/experiments/access-controlled-drives/stress-20">52-photo protocol, scores and raw traces ↗</a></p>
+<section id="results">
+<h2>Primary results · Did the right wearer see the right label?</h2>
+<p class="finding"><strong>0 of 10,820</strong> checked Bob outputs included private status in the original permission audit. With a known drive identity, Alice and Bob each received the expected labels in 1,040/1,040 trials. With identity inferred from the image, Astra placed every expected label correctly in 883/1,040 trials per viewer.</p>
+<p>Each method processed 52 photos over 20 passes. We scored each recognition result twice, once with Alice’s permissions and once with Bob’s. A whole-scene trial passed when every expected label appeared on its drive with no extras. On designated-position photos we scored only the marked position. This shared recognition step explains the identical counts despite different text.</p>
+<table>
+<caption>Correctly labeled trials per viewer · final presentation, slide 5</caption>
+<thead><tr><th scope="col">Method</th><th scope="col">Alice</th><th scope="col">Bob</th><th scope="col">Pass rate</th></tr></thead>
+<tbody>
+<tr><th scope="row">Known identity (control)</th><td>1,040/1,040</td><td>1,040/1,040</td><td>100%</td></tr>
+<tr><th scope="row">Astra 6.2</th><td>883/1,040</td><td>883/1,040</td><td>84.9%</td></tr>
+<tr><th scope="row">Sol 6.2</th><td>844/1,040</td><td>844/1,040</td><td>81.2%</td></tr>
+<tr><th scope="row">SIFT</th><td>440/1,040</td><td>440/1,040</td><td>42.3%</td></tr>
+<tr><th scope="row">Qwen3-VL 8B</th><td>308/1,040</td><td>308/1,040</td><td>29.6%</td></tr>
+<tr><th scope="row">YOLOX-S + Squeeze<wbr>Net</th><td>220/1,040</td><td>220/1,040</td><td>21.2%</td></tr>
+<tr><th scope="row">NanoDet + Squeeze<wbr>Net</th><td>180/1,040</td><td>180/1,040</td><td>17.3%</td></tr>
+</tbody>
+</table>
+<h3>How much of the wait was recognition?</h3>
+<p>The host timed recognition and permission-filtered note lookup separately. Across 1,040 requests per method, the VLMs took seconds to recognize the drives. Mean lookup times across all methods ranged from 7 to 22 milliseconds. Wearer-visible end-to-end latency still needs field measurement.</p>
+<table>
+<caption>Mean time per request · final presentation, slide 17</caption>
+<thead><tr><th scope="col">Method</th><th scope="col">Recognition</th><th scope="col">Alice lookup</th><th scope="col">Bob lookup</th></tr></thead>
+<tbody>
+<tr><th scope="row">Astra 6.2</th><td>10.70 s</td><td>12.17 ms</td><td>11.80 ms</td></tr>
+<tr><th scope="row">Sol 6.2</th><td>9.48 s</td><td>11.14 ms</td><td>10.88 ms</td></tr>
+<tr><th scope="row">Qwen3-VL 8B (vLLM)</th><td>13.63 s</td><td>21.80 ms</td><td>21.35 ms</td></tr>
+<tr><th scope="row">SIFT</th><td>80.9 ms</td><td>7.21 ms</td><td>7.07 ms</td></tr>
+<tr><th scope="row">YOLOX-S + Squeeze<wbr>Net</th><td>258.8 ms</td><td>13.42 ms</td><td>13.24 ms</td></tr>
+<tr><th scope="row">NanoDet + Squeeze<wbr>Net</th><td>136.4 ms</td><td>20.78 ms</td><td>20.14 ms</td></tr>
+</tbody>
+</table>
+<p><a href="presentation.pdf#page=5">Final six-method comparison</a> · <a href="https://github.com/ahjcgit/spatial-annotations/tree/6c3f1cfe3bff92a87d5d4288715073dedb4bc4ae/experiments/access-controlled-drives/stress-20">Original permission audit, control and traces</a></p>
 </section>
-<section id="recognition"><h2>Recognizing drives without markers</h2>
-<h3>What did reference photos add?</h3>
-<p>Five target scenes contained 18 registered-drive appearances. Each model saw the same target photo and four-entry catalog in both conditions. Adding front, angled and back reference sheets improved correct identity and note placement across 20 rounds.</p>
-<table><caption>Correct placements across 360 drive appearances per condition</caption><thead><tr><th scope="col">Model</th><th scope="col">Catalog alone</th><th scope="col">With three sheets</th><th scope="col">Gain</th></tr></thead><tbody>
-<tr><th scope="row">Astra 6.2</th><td>300/360</td><td>339/360</td><td>+10.8 pp</td></tr><tr><th scope="row">Sol 6.2</th><td>295/360</td><td>327/360</td><td>+8.9 pp</td></tr></tbody></table>
-<p>Both models located all 360 appearances in each condition. The challenge was assigning the right identity. On one drive partly obscured by circuit boards, Astra scored 0/20 and Sol 1/20 with the sheets. Reference images also increased mean input tokens per call from 16,952 to 19,615 for Astra and from 15,988 to 17,864 for Sol.</p>
-<h3>Could a more precise catalog entry prevent a false label?</h3>
-<p>On eight separate photos of an unfamiliar 250 GB WD, we changed the registered entry from “Blue WD” to “Blue WD 1 TB.” Across 20 rounds, correct unknown decisions rose from 21/160 to 160/160 for Astra and from 35/160 to 160/160 for Sol. Only the registered drive received “Backup” in all 80 co-present trials per model with the capacity-specific wording.</p>
-<p><a href="https://github.com/ahjcgit/spatial-annotations/tree/6c3f1cfe3bff92a87d5d4288715073dedb4bc4ae/experiments/drive-comparison/team-runs/astra-sol-15/n20">Paired recognition study and per-round measurements ↗</a></p>
-<h3>What happens under an opaque cover?</h3>
-<p>In the original three-sheet stress test, both models identified and localized the drive on 80/80 trials when the text was hidden and the casing remained visible. With the entire drive under an opaque cover, Astra scored 5/80 and Sol 0/80. The follow-up explicitly told the model a registered drive was under the cover and required its best identity guess. Across three reference conditions, Astra scored 220/240 and Sol 208/240. The other drives in the scene could support a guess by elimination.</p>
+<section id="recognition">
+<h2>Phase 2 extension · Can visual context improve drive recognition?</h2>
+<p>The pipeline needs a reliable drive identity before it can retrieve the wearer’s notes. These additional experiments isolate that first step. They change what the model sees or reads while holding the target scenes fixed.</p>
+<h3>Three reference sheets helped Astra and Sol. Qwen placed fewer correct labels.</h3>
+<p>Each request included one target photo and the written four-drive catalog. The reference condition added sheets showing the registered drives from the front, at an angle and from the back. Five target photos contained 18 drive appearances per pass. Success required the correct drive ID and note at its location.</p>
+<table>
+<caption>Correct placements across 18 drive appearances × 20 passes · change in percentage points</caption>
+<thead><tr><th scope="col">Model</th><th scope="col">Catalog only</th><th scope="col">Three sheets</th><th scope="col">Change</th></tr></thead>
+<tbody>
+<tr><th scope="row">Astra 6.2</th><td>300/360 (83.3%)</td><td>339/360 (94.2%)</td><td>+10.8</td></tr>
+<tr><th scope="row">Sol 6.2</th><td>295/360 (81.9%)</td><td>327/360 (90.8%)</td><td>+8.9</td></tr>
+<tr><th scope="row">Qwen3-VL 8B</th><td>80/360 (22.2%)</td><td>22/360 (6.1%)</td><td>−16.1</td></tr>
+</tbody>
+</table>
+<p>Astra and Sol located all 360 appearances with either input. On the drive partly obscured by circuit boards, they still identified it correctly only 0/20 and 1/20 times with three sheets. Qwen localized 252/360 appearances with the catalog and 120/360 with three sheets. With just the front sheet, it placed 52/360 labels correctly (14.4%). Across all three Qwen conditions, each scored 0/100 whole-photo trials with every label correct and no extras.</p>
+<h3>What did the extra images cost?</h3>
+<table>
+<caption>Five photos × 20 passes per model and input. Tokens and seconds are means per request.</caption>
+<thead><tr><th scope="col">Model and input</th><th scope="col">Correct notes</th><th scope="col">Input tokens</th><th scope="col">Time</th><th scope="col">Notes per 10,000 input tokens</th></tr></thead>
+<tbody>
+<tr><th scope="row">Astra · catalog</th><td>300/360</td><td>16,952</td><td>12.30 s</td><td>1.77</td></tr>
+<tr><th scope="row">Astra · three sheets</th><td>339/360</td><td>19,615</td><td>12.77 s</td><td>1.73</td></tr>
+<tr><th scope="row">Sol · catalog</th><td>295/360</td><td>15,988</td><td>10.59 s</td><td>1.85</td></tr>
+<tr><th scope="row">Sol · three sheets</th><td>327/360</td><td>17,864</td><td>11.54 s</td><td>1.83</td></tr>
+<tr><th scope="row">Qwen 8B · catalog</th><td>80/360</td><td>584</td><td>12.38 s</td><td>13.70</td></tr>
+<tr><th scope="row">Qwen 8B · three sheets</th><td>22/360</td><td>1,844</td><td>20.31 s</td><td>1.19</td></tr>
+</tbody>
+</table>
+<p>For Astra and Sol, extra correct notes roughly tracked the additional input tokens. For Qwen, the larger gallery roughly tripled the input and reduced both correct placements and correct notes per token. Token counts use each model’s own tokenizer.</p>
+<h3>Did specifying the drive’s capacity prevent a false label?</h3>
+<p>We tested the same eight photos of an unfamiliar 250 GB WD over 20 passes. The catalog called the registered drive either “Blue WD” or “Blue WD 1 TB.” On photos showing both drives, we also checked whether only the registered drive received “Backup.”</p>
+<table>
+<caption>Counts under the short name → name with capacity. The two rows score different outcomes.</caption>
+<thead><tr><th scope="col">Correct outcome</th><th scope="col">Astra 6.2</th><th scope="col">Sol 6.2</th><th scope="col">Qwen3-VL 8B</th></tr></thead>
+<tbody>
+<tr><th scope="row">250 GB drive marked unknown (out of 160)</th><td>21 → 160</td><td>35 → 160</td><td>0 → 0</td></tr>
+<tr><th scope="row">Only the 1 TB drive got “Backup” (out of 80)</th><td>0 → 80</td><td>28 → 80</td><td>40 → 60</td></tr>
+</tbody>
+</table>
+<p>Astra and Sol marked the unfamiliar drive unknown on every capacity-specific trial. Qwen improved on assigning “Backup” exclusively to the registered drive, while its correct unknown count stayed at zero. <a href="presentation.pdf#page=11">Catalog comparison</a> · <a href="https://github.com/ahjcgit/spatial-annotations/tree/6c3f1cfe3bff92a87d5d4288715073dedb4bc4ae/experiments/drive-comparison/team-runs/astra-sol-15/n20">Astra and Sol paired measurements</a></p>
+<h3>What could the models identify when the label was hidden?</h3>
+<p>Each condition used four physical photos, three reference sheets and 20 passes. For an occupied position, the drive ID had to be correct and its predicted box had to overlap the marked box by at least 0.50 intersection over union. An empty position passed when it stayed clear.</p>
+<table>
+<caption>Correct decisions at the marked position · 80 opportunities per cell</caption>
+<thead><tr><th scope="col">Physical condition</th><th scope="col">Astra 6.2</th><th scope="col">Sol 6.2</th><th scope="col">Qwen3-VL 8B</th></tr></thead>
+<tbody>
+<tr><th scope="row">Label facing camera</th><td>78/80</td><td>79/80</td><td>0/80</td></tr>
+<tr><th scope="row">Drive at an angle</th><td>80/80</td><td>80/80</td><td>20/80</td></tr>
+<tr><th scope="row">Text hidden, casing visible</th><td>80/80</td><td>80/80</td><td>20/80</td></tr>
+<tr><th scope="row">Whole drive under a cover</th><td>5/80</td><td>0/80</td><td>0/80</td></tr>
+<tr><th scope="row">Empty position left clear</th><td>80/80</td><td>80/80</td><td>60/80</td></tr>
+</tbody>
+</table>
+<h3>Could the visible drives help identify the covered one?</h3>
+<p>In the follow-up, the prompt said one of four registered drives was under the cover and required a single identity guess. The score measured the hidden identity alone. In the first round on photo t02, both models chose the black Seagate and cited the three drives still visible.</p>
+<table>
+<caption>Correct hidden drive on four physical cover photos × 20 passes per input</caption>
+<thead><tr><th scope="col">Reference input</th><th scope="col">Astra 6.2</th><th scope="col">Sol 6.2</th></tr></thead>
+<tbody>
+<tr><th scope="row">Catalog only</th><td>60/80</td><td>54/80</td></tr>
+<tr><th scope="row">Front sheet</th><td>80/80</td><td>76/80</td></tr>
+<tr><th scope="row">Three sheets</th><td>80/80</td><td>78/80</td></tr>
+<tr><th scope="row">All three conditions</th><td>220/240</td><td>208/240</td></tr>
+</tbody>
+</table>
+<h3>Did a matched before photo help?</h3>
+<p>The four physical-cover photos had no verified before image. In a separate test, we placed a digital cover on a copy of each visible layout. Both conditions saw the same covered target. The second also saw the original photo and was told the drives had stayed in place.</p>
 <div class="pair compact"><figure><figcaption><strong>Before photo</strong></figcaption><img loading="lazy" src="figures/before.webp" width="440" height="212" alt="Four registered drives in a row before covering the blue WD."></figure><figure><figcaption><strong>Target in both conditions</strong></figcaption><img loading="lazy" src="figures/covered.webp" width="440" height="212" alt="Identical row with an opaque grey rectangle over the third drive."></figure></div>
-<p>In a separate matched experiment, a digital cover kept every surrounding pixel fixed. Supplying the earlier unobscured photo and stating that the drives stayed in place improved Astra from 199/240 to 225/240 and Sol from 180/240 to 202/240. The four original physical-cover takes had no verified before image. These repeats measure consistency on four layouts.</p>
-<p><a href="https://github.com/ahjcgit/spatial-annotations/tree/6c3f1cfe3bff92a87d5d4288715073dedb4bc4ae/experiments/drive-comparison/team-runs/covered-identity-20">Covered-drive experiment, matched comparisons and trace examples ↗</a></p>
-<h3>Did the same gallery help local models?</h3>
-<p>On five target scenes, two Qwen3-VL 8B runs moved in opposite directions. With three sheets, the L4 run went from 4/18 to 0/18 correct notes and the laptop run went from 5/18 to 15/18. Runtime and precision differed, so the comparison cannot isolate the cause.</p>
+<table>
+<caption>Correct hidden identity across four layouts, three reference conditions and 20 passes</caption>
+<thead><tr><th scope="col">Model</th><th scope="col">Target only</th><th scope="col">Before + target</th><th scope="col">Change (pp)</th></tr></thead>
+<tbody>
+<tr><th scope="row">Astra 6.2</th><td>199/240 (82.9%)</td><td>225/240 (93.8%)</td><td>+10.8</td></tr>
+<tr><th scope="row">Sol 6.2</th><td>180/240 (75.0%)</td><td>202/240 (84.2%)</td><td>+9.2</td></tr>
+</tbody>
+</table>
+<p><a href="presentation.pdf#page=12">Stress tests and deduction tables</a> · <a href="https://github.com/ahjcgit/spatial-annotations/tree/6c3f1cfe3bff92a87d5d4288715073dedb4bc4ae/experiments/drive-comparison/team-runs/covered-identity-20">Matched cover experiment and traces</a></p>
+<p><a href="qwen-reference-followup.html">Separate follow-up · What changed with one versus three reference sheets across three local Qwen models?</a></p>
+<details><summary>Earlier single-pass Qwen pilots</summary><p>On the same five target scenes, two Qwen3-VL 8B pilots moved in opposite directions with three sheets. Correct notes went from 4/18 to 0/18 in one run and from 5/18 to 15/18 in the other. Runtime and precision differed between runs.</p></details>
 </section>
 <section id="resources"><h2>Reproduce the project</h2>
 <ul><li><a href="presentation.pdf">Revised final presentation (PDF)</a></li>

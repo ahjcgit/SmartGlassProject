@@ -40,7 +40,7 @@ def build():
         for obj,rate in values.items():rendered=rendered.replace('{{'+model+'_'+obj+'}}',f'{rate*100:.1f}')
     assert '{{' not in rendered and '<!-- RESULT_ROWS -->' not in rendered
     (out/'pilot.html').write_text(rendered)
-    for name in ('index.html','project.css'):
+    for name in ('index.html','qwen-reference-followup.html','project.css'):
         shutil.copyfile(ROOT/name,out/name)
     (out/'figures').mkdir(exist_ok=True)
     for name in ('alice','bob','before','covered'):

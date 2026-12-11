@@ -13,8 +13,10 @@ class Page(HTMLParser):
         if tag=='h1':self.h1+=1
         for attr in ('href','src'):
             if a.get(attr):self.links.append(a[attr])
-for name in ('index.html','pilot.html'):
+pages = {}
+for name in ('index.html','pilot.html','qwen-reference-followup.html'):
     page=Page();text=(out/name).read_text();page.feed(text)
+    pages[name] = page
     assert page.h1==page.titles==1
     for link in page.links:
         u=urlsplit(link)
@@ -23,6 +25,12 @@ for name in ('index.html','pilot.html'):
             if u.fragment:assert u.fragment in page.ids,link
         else:assert not u.path.startswith('/') and (out/u.path).is_file(),link
     assert '/* RESULT_DATA */' not in text and '{{' not in text
+for page in pages.values():
+    for link in page.links:
+        target = urlsplit(link)
+        if target.path in pages and target.fragment:
+            assert target.fragment in pages[target.path].ids, link
+
 s=json.loads((out/'data/results.json').read_text());rows=s['trials'];assert len(rows)==33
 assert s['user_annotations']+s['ai_annotations']==s['captured_frames']==229
 assert s['ai_annotations_human_verified'] is False
@@ -41,7 +49,7 @@ for model in ('nanodet','yolox_s'):
         rates=[r['hit_rate_iou50'] for r in rows if r['model']==model and r['object_id']==obj]
         assert len(rates)==5 and statistics.mean(rates)==s['condition_means'][model][obj]
 assert len(list(csv.DictReader((out/'data/trial-metrics.csv').open())))==33
-assert {str(p.relative_to(out)) for p in out.rglob('*') if p.is_file()}=={'index.html','project.css','pilot.html','presentation.pdf','midterm.pdf',*(f'figures/{name}.webp' for name in ('alice','bob','before','covered')),'styles.css','app.js','.nojekyll','data/results.json','data/trial-metrics.csv'}
+assert {str(p.relative_to(out)) for p in out.rglob('*') if p.is_file()}=={'index.html','qwen-reference-followup.html','project.css','pilot.html','presentation.pdf','midterm.pdf',*(f'figures/{name}.webp' for name in ('alice','bob','before','covered')),'styles.css','app.js','.nojekyll','data/results.json','data/trial-metrics.csv'}
 for word in ('password','access_token','refresh_token','192.168.','127.0.0.1','note_text'):
     assert word not in (out/'data/results.json').read_text().lower(),word
 assert (out/'presentation.pdf').read_bytes()==(ROOT/'website/Revised_final_presentation.pptx.pdf').read_bytes()
