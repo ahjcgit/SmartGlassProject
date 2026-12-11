@@ -19,9 +19,12 @@ figure{margin:0;min-width:0}figcaption{display:flex;flex-wrap:wrap;align-items:b
 img{display:block;width:100%;height:auto;border:1px solid var(--line)}.caption,caption{font-size:.91rem}.actions{margin:1.5rem 0}.button{border:1px solid var(--link);padding:.52rem .95rem;text-decoration:none;border-radius:.25rem}.button span{font-size:.85em}
 section{border-top:1px solid var(--line);margin-top:2.4rem;padding-top:2.4rem;scroll-margin-top:1rem}
 .flow{padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:1.2rem;list-style:none}.flow li{border-top:2px solid #598c83;padding:.65rem 0;color:var(--muted)}.flow strong{display:block;color:var(--text);margin-bottom:.25rem}
+.diagram{max-width:60rem;margin:1.4rem 0;overflow-x:auto}.diagram svg{display:block;width:100%;min-width:34rem;height:auto}
+.steps{grid-template-columns:repeat(3,1fr);max-width:54rem;margin:1.4rem 0}
+.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem}.cols ul{padding-left:1.1rem;margin:0;color:var(--muted)}.cols h3{margin-top:.6rem}
 .finding{font-size:1.2rem}.finding strong{color:var(--link)}
 table{width:100%;max-width:54rem;border-collapse:collapse;font-variant-numeric:tabular-nums;margin:1.1rem 0}
 caption{text-align:left;color:var(--muted);margin-bottom:.6rem}th,td{border-bottom:1px solid var(--line);padding:.55rem .5rem;text-align:right}thead th{font-size:.88rem;color:var(--muted)}tbody th,thead th:first-child{text-align:left}tbody td{white-space:nowrap}
 .compact{max-width:47rem}li{margin-bottom:.35rem}footer{border-top:1px solid var(--line);margin-top:2rem!important;padding:1.1rem 0;font-size:.85rem}
-@media(max-width:650px){.wrap{width:calc(100% - 1.8rem)}.pair{grid-template-columns:1fr;max-width:31rem}.flow{grid-template-columns:repeat(2,1fr)}table{font-size:.84rem}td,th{padding:.48rem .22rem}thead th{font-size:.8rem}.topline{justify-content:flex-start}h1 br{display:none}}
+@media(max-width:650px){.wrap{width:calc(100% - 1.8rem)}.pair{grid-template-columns:1fr;max-width:31rem}.flow{grid-template-columns:repeat(2,1fr)}.steps,.cols{grid-template-columns:1fr}table{font-size:.84rem}td,th{padding:.48rem .22rem}thead th{font-size:.8rem}.topline{justify-content:flex-start}h1 br{display:none}}
 @media(max-width:380px){.flow{grid-template-columns:1fr}table{font-size:.78rem}.wrap{width:calc(100% - 1.3rem)}}

@@ -3,25 +3,53 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="dark">
 <title>Shared Spatial Annotations with Smart Glasses · UCLA ECE M202A</title>
-<meta name="description" content="Two wearers, one hard drive, different permissions. An evaluation of access-controlled labels on RayNeo smart glasses.">
+<meta name="description" content="Can smart glasses retrieve persistent, access-controlled annotations for specific physical objects? A RayNeo prototype and evaluation.">
 <link rel="stylesheet" href="project.css">
 </head><body>
 <a class="skip" href="#main">Skip to project</a>
-<header><div class="wrap topline"><span>UCLA ECE M202A · Project 10</span><nav aria-label="Project"><a href="#system">System</a><a href="#results">Results</a><a href="#recognition">Recognition</a><a href="#resources">Resources</a></nav></div></header>
+<header><div class="wrap topline"><span>UCLA ECE M202A · Project 10</span><nav aria-label="Project"><a href="#problem">Problem</a><a href="#system">System</a><a href="#results">Results</a><a href="#recognition">Recognition</a><a href="#resources">Resources</a></nav></div></header>
 <main id="main" class="wrap">
 <h1>Shared Spatial Annotations<br> with Smart Glasses</h1>
 <p class="byline">Alex Chang · Thai Nguyen · Ryan Zdral</p>
-<p class="lead">When two people look at the same hard drive, which notes should each person see?</p>
-<p>Drives on a shared lab bench can look alike even when one holds a backup and another has failed. Our RayNeo prototype identifies the drive and retrieves the notes the signed-in wearer has permission to read.</p>
+<p class="lead">Can smart glasses retrieve persistent, access-controlled annotations associated with specific physical objects?</p>
+<p>Digital notes are often disconnected from the physical objects they describe. We built a prototype for contextual notes in collaborative environments: the glasses identify a registered object and show the shared annotations the wearer has permission to read.</p>
+<ol class="flow steps"><li><strong>Physical object</strong>A registered item in a shared space, such as lab equipment.</li><li><strong>Object identification</strong>The specific instance, not just its category.</li><li><strong>Shared annotation</strong>Persistent notes, filtered by who is looking.</li></ol>
+<p>Our test case is a shared lab bench of hard drives. Drives can look alike even when one holds a backup and another has failed, and a maintenance note for one wearer may be private to another.</p>
 <div class="pair">
 <figure><figcaption><strong>Alice</strong><span>Drive name and private status</span></figcaption><img src="figures/alice.webp" width="620" height="361" alt="Alice’s view labels the black drive Archive and the registered blue WD Backup. The middle drive has no overlay."></figure>
 <figure><figcaption><strong>Bob</strong><span>Drive name only</span></figcaption><img src="figures/bob.webp" width="620" height="362" alt="Bob’s view of the same frame shows the two drive names without either private status."></figure>
 </div>
 <p class="caption">Same capture and Astra prediction, two account-specific overlays. The registered 1 TB WD is on the right. The unfamiliar 250 GB WD in the middle stays unlabeled in this trial.</p>
 <div class="actions"><a class="button" href="presentation.pdf">Read the presentation <span>(PDF)</span></a><a href="https://github.com/ahjcgit/SmartGlassProject">Project repository ↗</a></div>
+<section id="problem"><h2>Why it matters and what makes it hard</h2>
+<p>How can smart glasses reliably associate and display shared annotations for specific physical objects?</p>
+<div class="cols">
+<div><h3>Why it matters</h3><ul><li>Workplaces and labs share information about the same equipment.</li><li>Object-specific notes should be available hands-free.</li><li>Different users need different levels of access.</li></ul></div>
+<div><h3>Key challenges</h3><ul><li>Object identity beyond category recognition</li><li>Changing viewpoints, movement and occlusion</li><li>Latency of detection and visual reasoning</li><li>Correct multi-user access control</li></ul></div>
+<div><h3>Success criteria</h3><ul><li>Retrieve persistent notes for registered objects</li><li>Enforce public, private and group visibility</li><li>Evaluate detection reliability, retrieval latency and correct object association</li></ul></div>
+</div>
+</section>
 <section id="system"><h2>From camera frame to authorized label</h2>
+<figure class="diagram"><svg viewBox="0 0 960 290" role="img" aria-label="The smart glasses send camera frames to QR or SIFT matching, which gives the FastAPI backend an object ID and box. The backend reads annotations from SQLite and returns the permitted ones to the glasses and the browser companion." font-family="Inter,system-ui,sans-serif">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8edac6"/></marker></defs>
+<g fill="#172126" stroke="#598c83" stroke-width="1.5">
+<rect x="20" y="30" width="170" height="72" rx="6"/><rect x="290" y="30" width="190" height="72" rx="6"/><rect x="580" y="30" width="170" height="72" rx="6"/><rect x="820" y="30" width="120" height="72" rx="6"/><rect x="580" y="196" width="170" height="72" rx="6"/>
+</g>
+<g fill="#eef1ee" font-size="17" font-weight="600" text-anchor="middle">
+<text x="105" y="62">Smart glasses</text><text x="385" y="62">QR or SIFT</text><text x="665" y="62">FastAPI</text><text x="880" y="72">SQLite</text><text x="665" y="228">Browser</text>
+</g>
+<g fill="#b9c5c6" font-size="13" text-anchor="middle">
+<text x="105" y="84">RayNeo X3 Pro</text><text x="385" y="84">matching</text><text x="665" y="84">backend</text><text x="665" y="250">companion</text>
+<text x="240" y="56">Camera</text><text x="240" y="72">frames</text><text x="530" y="56">Object ID</text><text x="530" y="72">+ box</text>
+<text x="350" y="182">Permitted annotations, drawn in both eye views</text><text x="720" y="154" text-anchor="start">Annotations</text>
+</g>
+<g fill="none" stroke="#8edac6" stroke-width="1.6" marker-end="url(#arrow)">
+<path d="M192 82H286"/><path d="M482 82H576"/><path d="M754 66H816" marker-start="url(#arrow)"/><path d="M710 104V192"/><path d="M620 104V164H105V106"/>
+</g>
+</svg></figure>
 <ol class="flow"><li><strong>Capture</strong>The Kotlin Android client captures a frame on the RayNeo X3 Pro.</li><li><strong>Identify</strong>The host returns an object ID and a bounding box using a QR marker or SIFT feature matching.</li><li><strong>Retrieve</strong>FastAPI looks up persistent notes in SQLite and filters public, group and private records for the current account.</li><li><strong>Display</strong>The Android client draws the permitted label in both eye views. Switching wearer clears the previous frame.</li></ol>
 <p>The browser companion passed four account-switch checks. Seven Android emulator captures exercised QR, appearance matching, unknown markers and blank frames. Physical wearer readback and optical alignment on the final drive setup still need field validation.</p>
+<p>A separate <a href="https://github.com/ahjcgit/spatial-annotations/tree/backend-tweaks">backend improvements branch ↗</a> hardens the server for shared use, improving security and responsiveness under concurrent requests.</p>
 </section>
 <section id="results"><h2>Permissions held. Identification determined placement.</h2>
 <p class="finding"><strong>0 / 10,820</strong> checked Bob outputs contained private status. When the correct identity was supplied, both accounts received the expected labels in all 1,040 trials.</p>
