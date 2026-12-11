@@ -46,6 +46,7 @@ def build():
     for name in ('alice','bob','before','covered'):
         shutil.copyfile(ROOT/'figures'/f'{name}.webp',out/'figures'/f'{name}.webp')
     shutil.copyfile(ROOT/'Revised_final_presentation.pptx.pdf',out/'presentation.pdf')
+    shutil.copyfile(ROOT/'P10-M202A-Midterm-Checkpoint.pdf',out/'midterm.pdf')
     for name in ('styles.css','app.js'):shutil.copyfile(ROOT/name,out/name)
     shutil.copyfile(ROOT/'results.json',out/'data/results.json')
     with (out/'data/trial-metrics.csv').open('w',newline='') as f:
