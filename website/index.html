@@ -1,92 +1,62 @@
 <!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width">
-  <title>Shared Spatial Annotations with Smart Glasses — UCLA ECE M202A</title>
-  <meta name="description" content="Milestone 3 experiment: RayNeo camera capture, shared annotations, and a NanoDet / YOLOX-S comparison across 11 trials and 229 frames.">
-  <link rel="stylesheet" href="styles.css">
-</head>
-<body>
-<a class="skip" href="#main">Skip to content</a>
-<div class="page">
-<header>
-  <div class="course">UCLA ECE M202A · Milestone 3</div>
-  <nav aria-label="Page sections"><a href="#results">Results</a><a href="#method">Method</a><a href="#status">Project status</a><a href="https://github.com/ahjcgit/SmartGlassProject">GitHub</a></nav>
-</header>
-<main id="main">
-  <h1>Shared Spatial Annotations<br> with Smart Glasses</h1>
-  <p class="date">Experiment: November 10, 2026 · Presentation: November 12, 2026</p>
-  <p class="overview">We are building a RayNeo application that shows persistent notes for a selected object, filtered by the signed-in user. The primary experiment asks whether Alice sees each drive’s name and private status while Bob sees only its name. Read the <a href="https://github.com/ahjcgit/spatial-annotations/tree/main/experiments/access-controlled-drives">Alice/Bob protocol and pilot results</a>. The <a href="https://github.com/ahjcgit/spatial-annotations/tree/main/experiments/drive-comparison/team-runs/astra-sol-15/n20">VLM extension</a> studies recognition when drives look alike or a label is obscured.</p>
-
-  <section id="results">
-    <h2>November detector pilot results</h2>
-    <p>11 capture trials, 229 sampled frames, one sanitizer bottle and one toy motorcycle. YOLOX-S detected more target frames than NanoDet, but its median CPU model call took 5.02× longer.</p>
-    <div class="table-scroll" tabindex="0" role="region" aria-label="Model comparison summary">
-      <table class="summary-table">
-        <caption>Recorded-image replay on the same frames</caption>
-        <thead><tr><th scope="col">Measurement</th><th scope="col">NanoDet</th><th scope="col">YOLOX-S</th></tr></thead>
-        <tbody>
-          <tr><th scope="row">Sanitizer hit rate <span>Mean of five condition-level rates</span></th><td>{{nanodet_sanitizer}}%</td><td>{{yolox_s_sanitizer}}%</td></tr>
-          <tr><th scope="row">Motorcycle hit rate <span>Mean of five condition-level rates</span></th><td>{{nanodet_toy_motorcycle}}%</td><td>{{yolox_s_toy_motorcycle}}%</td></tr>
-          <tr><th scope="row">Median model call</th><td>58.9 ms</td><td>295.7 ms</td></tr>
-          <tr><th scope="row">P95 model call</th><td>62.2 ms</td><td>326.8 ms</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <p class="note">Timing includes preprocessing, inference and NMS; excludes camera, network and display. 229 timed calls per model. These are preliminary results: 211 of the 229 reference annotations are AI-reviewed and await independent human verification.</p>
-
-    <div class="table-heading"><h3>Individual trials</h3><label for="object-filter">Show <select id="object-filter"><option value="all">All objects</option><option value="sanitizer">Sanitizer</option><option value="toy_motorcycle">Motorcycle</option><option value="empty_scene">Empty scene</option></select></label></div>
-    <p id="filter-status" class="visually-hidden" role="status" aria-live="polite">Showing all 11 trials.</p>
-    <div class="table-scroll" tabindex="0" role="region" aria-label="Detection results by trial">
-      <table class="trial-table">
-        <caption>Hit rate and hits / visible frames. Empty-scene entries count false-positive frames.</caption>
-        <thead><tr><th scope="col">Object / condition</th><th scope="col">Live NanoDet</th><th scope="col">Replay NanoDet</th><th scope="col">Replay YOLOX-S</th></tr></thead>
-        <tbody><!-- RESULT_ROWS --></tbody>
-      </table>
-    </div>
-    <p class="downloads"><a href="data/trial-metrics.csv" download>Download trial CSV</a> · <a href="data/results.json" download>Results and provenance JSON</a></p>
-    <ul class="observations">
-      <li>NanoDet detects all 18 middle/front sanitizer frames but none of the 19 near/front frames. This pilot does not show a simple improvement with proximity.</li>
-      <li>NanoDet misses every motorcycle frame. YOLOX-S detects 19/19 middle/front and 27/30 slow-pan frames; both models miss the far motorcycle trial.</li>
-      <li>The empty scene has 0/19 target false-positive frames in all three result streams.</li>
-    </ul>
-  </section>
-
-  <section id="method">
-    <h2>Method and limits</h2>
-    <dl class="method">
-      <dt>Capture</dt><dd>480 × 640 RayNeo X3 Pro camera images. For each object: near, middle and far front views; a middle oblique view; and a slow head pan. One additional empty-scene trial. Still trials: 5 s; pans: 8 s.</dd>
-      <dt>Models</dt><dd>NanoDet Plus (416 input) and YOLOX-S (640 input), OpenCV 4.13.0 CPU, two threads. Three warmups per model, then one timed call per image. CPU model was not recorded.</dd>
-      <dt>Scoring</dt><dd>Correct category, confidence ≥ 0.35, and box intersection-over-union ≥ 0.50. Score the highest-confidence expected-category prediction. Reference boxes cover visible object extent, excluding shadows.</dd>
-      <dt>Annotations</dt><dd>18 original user boxes; 192 boxes and 19 absent labels added by AI visual review before consulting detector outputs. The AI additions are not independently human-verified; 48 small or clipped-object frames are flagged for review.</dd>
-      <dt>Scope</dt><dd>One instance per category and one trial per condition. Frames are correlated. Distance and angle are approximate. These results do not establish general accuracy, maximum range, or through-glasses alignment. YOLOX-S was evaluated offline, not in the live application.</dd>
-    </dl>
-    <details>
-      <summary>Image-space placement measurements</summary>
-      <p>In the sanitizer slow-pan trial, median top-center box-anchor error was 0.248% of the image diagonal (~1.98 px) for live NanoDet and 0.121% (~0.97 px) for replay YOLOX-S. Hit rates were 23/30 and 27/30, respectively. Errors are conditional on an available prediction; they do not measure rendered text placement or optical alignment.</p>
-    </details>
-  </section>
-
-  <section id="status">
-    <h2>Project status</h2>
-    <p>The Android client captures color frames; a computer-hosted detector identifies categories; FastAPI and SQLite store and retrieve permission-filtered notes. The browser companion supports note editing. Desktop labels use image coordinates; the glasses have a minimal text-display fallback.</p>
-    <p>The <a href="https://github.com/ahjcgit/spatial-annotations/blob/a4b59406fc0871657621972ffbf2693e544329e9/docs/IMPLEMENTATION_STATUS.md">November 9 hardware run</a> documented Alice receiving three permitted notes and Bob receiving two, excluding Alice’s private note. That functional demonstration is separate from this detection evaluation.</p>
-    <p>QR UUIDs identify individual objects. Model detections identify categories and require selection of the registered instance; they cannot distinguish identical bottles. The prototype has no independent temporal tracker or persistent world anchors.</p>
-    <p><strong>Next:</strong> verify the reference annotations, test YOLOX-S in the live pipeline, repeat trials with more objects, and measure readability and alignment through the glasses.</p>
-  </section>
-
-  <section id="resources">
-    <h2>Code and protocol</h2>
-    <ul class="resources">
-      <li><a href="https://github.com/ahjcgit/spatial-annotations/blob/a4b59406fc0871657621972ffbf2693e544329e9/README.md">Application setup and demo instructions</a></li>
-      <li><a href="https://github.com/ahjcgit/spatial-annotations/blob/a4b59406fc0871657621972ffbf2693e544329e9/docs/EVALUATION_WORKFLOW.md">Capture, annotation and evaluation protocol</a></li>
-      <li>Pretrained models: <a href="https://github.com/opencv/opencv_zoo/tree/48b10fa505aeb51fbd127fc60a5c660040e823b7/models/object_detection_nanodet">OpenCV NanoDet</a> and <a href="https://github.com/opencv/opencv_zoo/tree/48b10fa505aeb51fbd127fc60a5c660040e823b7/models/object_detection_yolox">YOLOX</a>. Project work covers device integration, shared annotations and evaluation.</li>
-    </ul>
-  </section>
-</main>
-<footer>UCLA ECE M202A · Results updated November 10, 2026</footer>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Shared Spatial Annotations with Smart Glasses · UCLA ECE M202A</title>
+<meta name="description" content="Two wearers, one hard drive, different permissions. An evaluation of access-controlled labels on RayNeo smart glasses.">
+<link rel="stylesheet" href="project.css">
+</head><body>
+<a class="skip" href="#main">Skip to project</a>
+<header><div class="wrap topline"><span>UCLA ECE M202A · Project 10</span><nav aria-label="Project"><a href="#system">System</a><a href="#results">Results</a><a href="#recognition">Recognition</a><a href="#resources">Resources</a></nav></div></header>
+<main id="main" class="wrap">
+<h1>Shared Spatial Annotations<br> with Smart Glasses</h1>
+<p class="byline">Alex Chang · Thai Nguyen · Ryan Zdral</p>
+<p class="lead">When two people look at the same hard drive, which notes should each person see?</p>
+<p>Drives on a shared lab bench can look alike even when one holds a backup and another has failed. Our RayNeo prototype identifies the drive and retrieves the notes the signed-in wearer has permission to read.</p>
+<div class="pair">
+<figure><figcaption><strong>Alice</strong><span>Drive name and private status</span></figcaption><img src="figures/alice.webp" width="620" height="361" alt="Alice’s view labels the black drive Archive and the registered blue WD Backup. The middle drive has no overlay."></figure>
+<figure><figcaption><strong>Bob</strong><span>Drive name only</span></figcaption><img src="figures/bob.webp" width="620" height="362" alt="Bob’s view of the same frame shows the two drive names without either private status."></figure>
 </div>
-<script src="app.js" defer></script>
-</body>
-</html>
+<p class="caption">Same capture and Astra prediction, two account-specific overlays. The registered 1 TB WD is on the right. The unfamiliar 250 GB WD in the middle stays unlabeled in this trial.</p>
+<div class="actions"><a class="button" href="presentation.pdf">Read the presentation <span>(PDF)</span></a><a href="https://github.com/ahjcgit/SmartGlassProject">Project repository ↗</a></div>
+<section id="system"><h2>From camera frame to authorized label</h2>
+<ol class="flow"><li><strong>Capture</strong>The Kotlin Android client captures a frame on the RayNeo X3 Pro.</li><li><strong>Identify</strong>The host returns an object ID and a bounding box using a QR marker or SIFT feature matching.</li><li><strong>Retrieve</strong>FastAPI looks up persistent notes in SQLite and filters public, group and private records for the current account.</li><li><strong>Display</strong>The Android client draws the permitted label in both eye views. Switching wearer clears the previous frame.</li></ol>
+<p>The browser companion passed four account-switch checks. Seven Android emulator captures exercised QR, appearance matching, unknown markers and blank frames. Physical wearer readback and optical alignment on the final drive setup still need field validation.</p>
+</section>
+<section id="results"><h2>Permissions held. Identification determined placement.</h2>
+<p class="finding"><strong>0 / 10,820</strong> checked Bob outputs contained private status. When the correct identity was supplied, both accounts received the expected labels in all 1,040 trials.</p>
+<p>Each method saw the same 52 photos over 20 passes. We scored each prediction twice, once as Alice and once as Bob. A trial passed when every expected label landed on the correct drive with no extra labels in the scored area. Whole scenes were scored across the frame; designated-position photos were scored at the marked position.</p>
+<table><caption>Correct labels per viewer and mean recognition time at the comparison settings</caption><thead><tr><th scope="col">Method</th><th scope="col">Alice</th><th scope="col">Bob</th><th scope="col">Time</th></tr></thead><tbody>
+<tr><th scope="row">Astra 6.2</th><td>883/1,040</td><td>883/1,040</td><td>10.70 s</td></tr>
+<tr><th scope="row">Sol 6.2</th><td>844/1,040</td><td>844/1,040</td><td>9.48 s</td></tr>
+<tr><th scope="row">SIFT</th><td>440/1,040</td><td>440/1,040</td><td>80.9 ms</td></tr>
+<tr><th scope="row">YOLOX-S + Squeeze<wbr>Net</th><td>220/1,040</td><td>220/1,040</td><td>258.8 ms</td></tr>
+<tr><th scope="row">NanoDet + Squeeze<wbr>Net</th><td>180/1,040</td><td>180/1,040</td><td>136.4 ms</td></tr>
+</tbody></table>
+<p class="caption">The identical Alice/Bob counts reflect the shared recognition result. Each account had its own expected text. The host timed recognition and note lookup separately. For Astra, the mean lookup took 12.17 ms for Alice and 11.80 ms for Bob.</p>
+<p><a href="https://github.com/ahjcgit/spatial-annotations/tree/6c3f1cfe3bff92a87d5d4288715073dedb4bc4ae/experiments/access-controlled-drives/stress-20">52-photo protocol, scores and raw traces ↗</a></p>
+</section>
+<section id="recognition"><h2>Recognizing drives without markers</h2>
+<h3>What did reference photos add?</h3>
+<p>Five target scenes contained 18 registered-drive appearances. Each model saw the same target photo and four-entry catalog in both conditions. Adding front, angled and back reference sheets improved correct identity and note placement across 20 rounds.</p>
+<table><caption>Correct placements across 360 drive appearances per condition</caption><thead><tr><th scope="col">Model</th><th scope="col">Catalog alone</th><th scope="col">With three sheets</th><th scope="col">Gain</th></tr></thead><tbody>
+<tr><th scope="row">Astra 6.2</th><td>300/360</td><td>339/360</td><td>+10.8 pp</td></tr><tr><th scope="row">Sol 6.2</th><td>295/360</td><td>327/360</td><td>+8.9 pp</td></tr></tbody></table>
+<p>Both models located all 360 appearances in each condition. The challenge was assigning the right identity. On one drive partly obscured by circuit boards, Astra scored 0/20 and Sol 1/20 with the sheets. Reference images also increased mean input tokens per call from 16,952 to 19,615 for Astra and from 15,988 to 17,864 for Sol.</p>
+<h3>Could a more precise catalog entry prevent a false label?</h3>
+<p>On eight separate photos of an unfamiliar 250 GB WD, we changed the registered entry from “Blue WD” to “Blue WD 1 TB.” Across 20 rounds, correct unknown decisions rose from 21/160 to 160/160 for Astra and from 35/160 to 160/160 for Sol. Only the registered drive received “Backup” in all 80 co-present trials per model with the capacity-specific wording.</p>
+<p><a href="https://github.com/ahjcgit/spatial-annotations/tree/6c3f1cfe3bff92a87d5d4288715073dedb4bc4ae/experiments/drive-comparison/team-runs/astra-sol-15/n20">Paired recognition study and per-round measurements ↗</a></p>
+<h3>What happens under an opaque cover?</h3>
+<p>In the original three-sheet stress test, both models identified and localized the drive on 80/80 trials when the text was hidden and the casing remained visible. With the entire drive under an opaque cover, Astra scored 5/80 and Sol 0/80. The follow-up explicitly told the model a registered drive was under the cover and required its best identity guess. Across three reference conditions, Astra scored 220/240 and Sol 208/240. The other drives in the scene could support a guess by elimination.</p>
+<div class="pair compact"><figure><figcaption><strong>Before photo</strong></figcaption><img loading="lazy" src="figures/before.webp" width="440" height="212" alt="Four registered drives in a row before covering the blue WD."></figure><figure><figcaption><strong>Target in both conditions</strong></figcaption><img loading="lazy" src="figures/covered.webp" width="440" height="212" alt="Identical row with an opaque grey rectangle over the third drive."></figure></div>
+<p>In a separate matched experiment, a digital cover kept every surrounding pixel fixed. Supplying the earlier unobscured photo and stating that the drives stayed in place improved Astra from 199/240 to 225/240 and Sol from 180/240 to 202/240. The four original physical-cover takes had no verified before image. These repeats measure consistency on four layouts.</p>
+<p><a href="https://github.com/ahjcgit/spatial-annotations/tree/6c3f1cfe3bff92a87d5d4288715073dedb4bc4ae/experiments/drive-comparison/team-runs/covered-identity-20">Covered-drive experiment, matched comparisons and trace examples ↗</a></p>
+<h3>Did the same gallery help local models?</h3>
+<p>On five target scenes, two Qwen3-VL 8B runs moved in opposite directions. With three sheets, the L4 run went from 4/18 to 0/18 correct notes and the laptop run went from 5/18 to 15/18. Runtime and precision differed, so the comparison cannot isolate the cause.</p>
+</section>
+<section id="resources"><h2>Reproduce the project</h2>
+<ul><li><a href="presentation.pdf">Revised final presentation (PDF)</a></li>
+<li><a href="https://github.com/ahjcgit/spatial-annotations/blob/6c3f1cfe3bff92a87d5d4288715073dedb4bc4ae/experiments/access-controlled-drives/WEB.md">Run the Alice/Bob browser experiment</a></li>
+<li><a href="https://github.com/ahjcgit/spatial-annotations/blob/6c3f1cfe3bff92a87d5d4288715073dedb4bc4ae/experiments/access-controlled-drives/GLASSES.md">Install the Android app and test the glasses</a></li>
+<li><a href="pilot.html">Earlier detector pilot · 11 trials, 229 frames</a></li></ul>
+<h3>Next steps</h3><p>Test more drive layouts and unfamiliar lookalikes in the field, measure wearer readback, and reduce inference latency while retaining correct attribution.</p></section>
+</main><footer class="wrap">UCLA ECE M202A · Shared Spatial Annotations with Smart Glasses</footer></body></html>

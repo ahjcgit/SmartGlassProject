@@ -34,18 +34,24 @@ def build():
             row=models[name];rate=row['hit_rate_iou50'];n=row['visible_frames']
             rates.append(f'<td><strong>{rate*100:.1f}%</strong><span>{round(rate*n)}/{n} frames</span></td>' if rate is not None else '<td><strong>0/19</strong><span>false-positive frames</span></td>')
         table.append(f'<tr data-object="{t["object_id"]}"><th scope="row">{obj}<span>{condition}</span></th>'+''.join(rates)+'</tr>')
-    template=(ROOT/'index.html').read_text()
+    template=(ROOT/'pilot.html').read_text()
     rendered=template.replace('<!-- RESULT_ROWS -->','\n'.join(table)).replace('/* RESULT_DATA */',json.dumps(data).replace('<','\\u003c'))
     for model,values in data['condition_means'].items():
         for obj,rate in values.items():rendered=rendered.replace('{{'+model+'_'+obj+'}}',f'{rate*100:.1f}')
     assert '{{' not in rendered and '<!-- RESULT_ROWS -->' not in rendered
-    (out/'index.html').write_text(rendered)
+    (out/'pilot.html').write_text(rendered)
+    for name in ('index.html','project.css'):
+        shutil.copyfile(ROOT/name,out/name)
+    (out/'figures').mkdir(exist_ok=True)
+    for name in ('alice','bob','before','covered'):
+        shutil.copyfile(ROOT/'figures'/f'{name}.webp',out/'figures'/f'{name}.webp')
+    shutil.copyfile(ROOT/'Revised_final_presentation.pptx.pdf',out/'presentation.pdf')
     for name in ('styles.css','app.js'):shutil.copyfile(ROOT/name,out/name)
     shutil.copyfile(ROOT/'results.json',out/'data/results.json')
     with (out/'data/trial-metrics.csv').open('w',newline='') as f:
         w=csv.DictWriter(f,fieldnames=list(data['trials'][0]));w.writeheader();w.writerows(data['trials'])
     (out/'.nojekyll').touch()
-    print(f'Built {out}: 11 trials, 229 frames, 33 trial/model records. Public aggregate data only.')
+    print(f'Built {out}: final project, presentation and pilot archive.')
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser();parser.add_argument('--pilot',type=Path,help='Refresh public snapshot from a completed local pilot');a=parser.parse_args()

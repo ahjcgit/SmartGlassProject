@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width">
+  <title>Shared Spatial Annotations with Smart Glasses — UCLA ECE M202A</title>
+  <meta name="description" content="Milestone 3 experiment: RayNeo camera capture, shared annotations, and a NanoDet / YOLOX-S comparison across 11 trials and 229 frames.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="page">
+<header>
+  <div class="course">UCLA ECE M202A · Milestone 3</div>
+  <nav aria-label="Page sections"><a href="#results">Results</a><a href="#method">Method</a><a href="#status">Project status</a><a href="https://github.com/ahjcgit/SmartGlassProject">GitHub</a></nav>
+</header>
+<p><a href="index.html">Return to the final project report</a></p>
+<main id="main">
+  <h1>Shared Spatial Annotations<br> with Smart Glasses</h1>
+  <p class="date">Experiment: November 10, 2026 · Presentation: November 12, 2026</p>
+  <p class="overview">We are building a RayNeo application that shows persistent notes for a selected object, filtered by the signed-in user. The primary experiment asks whether Alice sees each drive’s name and private status while Bob sees only its name. Read the <a href="https://github.com/ahjcgit/spatial-annotations/tree/main/experiments/access-controlled-drives">Alice/Bob protocol and pilot results</a>. The <a href="https://github.com/ahjcgit/spatial-annotations/tree/main/experiments/drive-comparison/team-runs/astra-sol-15/n20">VLM extension</a> studies recognition when drives look alike or a label is obscured.</p>
+
+  <section id="results">
+    <h2>November detector pilot results</h2>
+    <p>11 capture trials, 229 sampled frames, one sanitizer bottle and one toy motorcycle. YOLOX-S detected more target frames than NanoDet, but its median CPU model call took 5.02× longer.</p>
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Model comparison summary">
+      <table class="summary-table">
+        <caption>Recorded-image replay on the same frames</caption>
+        <thead><tr><th scope="col">Measurement</th><th scope="col">NanoDet</th><th scope="col">YOLOX-S</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Sanitizer hit rate <span>Mean of five condition-level rates</span></th><td>{{nanodet_sanitizer}}%</td><td>{{yolox_s_sanitizer}}%</td></tr>
+          <tr><th scope="row">Motorcycle hit rate <span>Mean of five condition-level rates</span></th><td>{{nanodet_toy_motorcycle}}%</td><td>{{yolox_s_toy_motorcycle}}%</td></tr>
+          <tr><th scope="row">Median model call</th><td>58.9 ms</td><td>295.7 ms</td></tr>
+          <tr><th scope="row">P95 model call</th><td>62.2 ms</td><td>326.8 ms</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">Timing includes preprocessing, inference and NMS; excludes camera, network and display. 229 timed calls per model. These are preliminary results: 211 of the 229 reference annotations are AI-reviewed and await independent human verification.</p>
+
+    <div class="table-heading"><h3>Individual trials</h3><label for="object-filter">Show <select id="object-filter"><option value="all">All objects</option><option value="sanitizer">Sanitizer</option><option value="toy_motorcycle">Motorcycle</option><option value="empty_scene">Empty scene</option></select></label></div>
+    <p id="filter-status" class="visually-hidden" role="status" aria-live="polite">Showing all 11 trials.</p>
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Detection results by trial">
+      <table class="trial-table">
+        <caption>Hit rate and hits / visible frames. Empty-scene entries count false-positive frames.</caption>
+        <thead><tr><th scope="col">Object / condition</th><th scope="col">Live NanoDet</th><th scope="col">Replay NanoDet</th><th scope="col">Replay YOLOX-S</th></tr></thead>
+        <tbody><!-- RESULT_ROWS --></tbody>
+      </table>
+    </div>
+    <p class="downloads"><a href="data/trial-metrics.csv" download>Download trial CSV</a> · <a href="data/results.json" download>Results and provenance JSON</a></p>
+    <ul class="observations">
+      <li>NanoDet detects all 18 middle/front sanitizer frames but none of the 19 near/front frames. This pilot does not show a simple improvement with proximity.</li>
+      <li>NanoDet misses every motorcycle frame. YOLOX-S detects 19/19 middle/front and 27/30 slow-pan frames; both models miss the far motorcycle trial.</li>
+      <li>The empty scene has 0/19 target false-positive frames in all three result streams.</li>
+    </ul>
+  </section>
+
+  <section id="method">
+    <h2>Method and limits</h2>
+    <dl class="method">
+      <dt>Capture</dt><dd>480 × 640 RayNeo X3 Pro camera images. For each object: near, middle and far front views; a middle oblique view; and a slow head pan. One additional empty-scene trial. Still trials: 5 s; pans: 8 s.</dd>
+      <dt>Models</dt><dd>NanoDet Plus (416 input) and YOLOX-S (640 input), OpenCV 4.13.0 CPU, two threads. Three warmups per model, then one timed call per image. CPU model was not recorded.</dd>
+      <dt>Scoring</dt><dd>Correct category, confidence ≥ 0.35, and box intersection-over-union ≥ 0.50. Score the highest-confidence expected-category prediction. Reference boxes cover visible object extent, excluding shadows.</dd>
+      <dt>Annotations</dt><dd>18 original user boxes; 192 boxes and 19 absent labels added by AI visual review before consulting detector outputs. The AI additions are not independently human-verified; 48 small or clipped-object frames are flagged for review.</dd>
+      <dt>Scope</dt><dd>One instance per category and one trial per condition. Frames are correlated. Distance and angle are approximate. These results do not establish general accuracy, maximum range, or through-glasses alignment. YOLOX-S was evaluated offline, not in the live application.</dd>
+    </dl>
+    <details>
+      <summary>Image-space placement measurements</summary>
+      <p>In the sanitizer slow-pan trial, median top-center box-anchor error was 0.248% of the image diagonal (~1.98 px) for live NanoDet and 0.121% (~0.97 px) for replay YOLOX-S. Hit rates were 23/30 and 27/30, respectively. Errors are conditional on an available prediction; they do not measure rendered text placement or optical alignment.</p>
+    </details>
+  </section>
+
+  <section id="status">
+    <h2>Project status</h2>
+    <p>The Android client captures color frames; a computer-hosted detector identifies categories; FastAPI and SQLite store and retrieve permission-filtered notes. The browser companion supports note editing. Desktop labels use image coordinates; the glasses have a minimal text-display fallback.</p>
+    <p>The <a href="https://github.com/ahjcgit/spatial-annotations/blob/a4b59406fc0871657621972ffbf2693e544329e9/docs/IMPLEMENTATION_STATUS.md">November 9 hardware run</a> documented Alice receiving three permitted notes and Bob receiving two, excluding Alice’s private note. That functional demonstration is separate from this detection evaluation.</p>
+    <p>QR UUIDs identify individual objects. Model detections identify categories and require selection of the registered instance; they cannot distinguish identical bottles. The prototype has no independent temporal tracker or persistent world anchors.</p>
+    <p><strong>Next:</strong> verify the reference annotations, test YOLOX-S in the live pipeline, repeat trials with more objects, and measure readability and alignment through the glasses.</p>
+  </section>
+
+  <section id="resources">
+    <h2>Code and protocol</h2>
+    <ul class="resources">
+      <li><a href="https://github.com/ahjcgit/spatial-annotations/blob/a4b59406fc0871657621972ffbf2693e544329e9/README.md">Application setup and demo instructions</a></li>
+      <li><a href="https://github.com/ahjcgit/spatial-annotations/blob/a4b59406fc0871657621972ffbf2693e544329e9/docs/EVALUATION_WORKFLOW.md">Capture, annotation and evaluation protocol</a></li>
+      <li>Pretrained models: <a href="https://github.com/opencv/opencv_zoo/tree/48b10fa505aeb51fbd127fc60a5c660040e823b7/models/object_detection_nanodet">OpenCV NanoDet</a> and <a href="https://github.com/opencv/opencv_zoo/tree/48b10fa505aeb51fbd127fc60a5c660040e823b7/models/object_detection_yolox">YOLOX</a>. Project work covers device integration, shared annotations and evaluation.</li>
+    </ul>
+  </section>
+</main>
+<footer>UCLA ECE M202A · Results updated November 10, 2026</footer>
+</div>
+<script src="app.js" defer></script>
+</body>
+</html>

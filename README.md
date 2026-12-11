@@ -2,6 +2,8 @@
 
 Shared spatial annotations on RayNeo smart glasses — UCLA ECE M202A.
 
+[Project website](https://ahjcgit.github.io/SmartGlassProject/) · [Website source and publishing guide](website/README.md) · [Final presentation PDF](website/Revised_final_presentation.pptx.pdf)
+
 ## Primary deliverable: access-controlled drive labels on RayNeo
 
 When Alice and Bob view the same drive, Alice should see the name and private status. Bob should see the name alone. The paired experiment fixes drive identity and changes the authenticated viewer. It measures per-drive attribution, disclosure during handoff, Android frame delivery and wearer readback. The software pilot passed 24/24 views. Physical readback is pending. [Protocol, lab command and pilot evidence](https://github.com/ahjcgit/spatial-annotations/tree/main/experiments/access-controlled-drives) · [52-photo stress experiment, timing and raw analysis data](https://github.com/ahjcgit/spatial-annotations/tree/main/experiments/access-controlled-drives/stress-20)
@@ -13,8 +15,6 @@ When Alice and Bob view the same drive, Alice should see the name and private st
 VLMs supply a candidate identity when visible evidence is weak or a new drive resembles a registered one. The backend remains responsible for permissions. [Twenty-repeat comparison and coverage of obscured labels](https://github.com/ahjcgit/spatial-annotations/tree/main/experiments/drive-comparison/team-runs/astra-sol-15/n20)
 
 ### Earlier experiments
-
-[Project website](https://ahjcgit.github.io/SmartGlassProject/) · [Website source and publishing guide](website/README.md)
 
 The December 10 local VLM runs add 52 vision-model replies on paired catalog and reference-sheet conditions. [Analysis and supporting traces](https://github.com/ahjcgit/spatial-annotations/blob/main/experiments/drive-comparison/ANALYSIS.md) · [Local VLM per-case scores](https://github.com/ahjcgit/spatial-annotations/tree/main/experiments/drive-comparison/team-runs/local-vlm-2026-12-10)
 
@@ -34,7 +34,7 @@ to display-commit acknowledgement, including Codex review/tools; post-response
 delivery took a median 184.5 ms. Isolated inference and optical latency were not
 measured. Text was reported readable, but physical object alignment remains open.
 
-The November 10 Milestone 3 pilot contains **11 physical-camera trials and 229 sampled frames** of a sanitizer bottle, a toy motorcycle, and an empty scene. The site presents condition-level detection results, a paired NanoDet / YOLOX-S recorded-image comparison, CPU processing times, annotation provenance, and limitations. The larger detector improved recognition in these scenes but took about five times longer per median CPU model call. Results are preliminary: one instance per class, one trial per condition, and 211 of 229 reference annotations await independent human verification.
+The November 10 Milestone 3 pilot contains **11 physical-camera trials and 229 sampled frames** of a sanitizer bottle, a toy motorcycle, and an empty scene. The archived pilot page presents condition-level detection results, a paired NanoDet / YOLOX-S recorded-image comparison, CPU processing times, annotation provenance, and limitations. The larger detector improved recognition in these scenes but took about five times longer per median CPU model call. Results are preliminary: one instance per class, one trial per condition, and 211 of 229 reference annotations await independent human verification.
 
 ## Spatial annotations application
 
