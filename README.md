@@ -6,7 +6,7 @@ Shared spatial annotations on RayNeo smart glasses — UCLA ECE M202A.
 
 When Alice and Bob view the same drive, Alice should see the name and private status. Bob should see the name alone. The paired experiment fixes drive identity and changes the authenticated viewer. It measures per-drive attribution, disclosure during handoff, Android frame delivery and wearer readback. The software pilot passed 24/24 views. Physical readback is pending. [Protocol, lab command and pilot evidence](https://github.com/ahjcgit/spatial-annotations/tree/main/experiments/access-controlled-drives) · [52-photo stress experiment, timing and raw analysis data](https://github.com/ahjcgit/spatial-annotations/tree/main/experiments/access-controlled-drives/stress-20)
 
-[Install the live Alice/Bob Android app, capture a drive and display the authorized result](spatial-annotations/experiments/access-controlled-drives/GLASSES.md)
+[Run the Alice/Bob experiment in a browser](spatial-annotations/experiments/access-controlled-drives/WEB.md) · [Install the live Alice/Bob Android app, capture a drive and display the authorized result](spatial-annotations/experiments/access-controlled-drives/GLASSES.md)
 
 ## Extension: recognizing visually ambiguous drives
 
