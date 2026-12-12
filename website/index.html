@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="project.css">
 </head><body>
 <a class="skip" href="#main">Skip to project</a>
-<header><div class="wrap topline"><span>UCLA ECE M202A · Project 10</span><nav aria-label="Project"><a href="#problem">Problem</a><a href="#system">Pipeline</a><a href="#results">Access-control results</a><a href="#recognition">Phase 2</a><a href="#resources">Resources</a></nav></div></header>
+<header><div class="wrap topline"><span>UCLA ECE M202A · Project 10</span><nav aria-label="Project"><a href="#problem">Problem</a><a href="#system">Pipeline</a><a href="#results">Access-control results</a><a href="#recognition">Phase 2</a><a href="#conclusions">Conclusions</a><a href="#resources">Resources</a></nav></div></header>
 <main id="main" class="wrap">
 <h1>Shared Spatial Annotations<br> with Smart Glasses</h1>
 <p class="byline">Alex Chang · Thai Nguyen · Ryan Zdral</p>
@@ -172,6 +172,28 @@
 <p><a href="qwen-reference-followup.html">Separate follow-up · What changed with one versus three reference sheets across three local Qwen models?</a> · <a href="qwen-reference-followup.html#matched-traces">Inspect matched traces from the 17-pass follow-up</a></p>
 <details><summary>Earlier single-pass Qwen pilots</summary><p>On the same five target scenes, two Qwen3-VL 8B pilots moved in opposite directions with three sheets. Correct notes went from 4/18 to 0/18 in one run and from 5/18 to 15/18 in the other. Runtime and precision differed between runs.</p></details>
 </section>
+<section id="conclusions"><h2>Conclusions, limitations and future work</h2>
+<h3>Conclusions</h3>
+<ul>
+<li><strong>Access control held.</strong> Across all configurations, none of Bob’s 10,820 checked outputs included private status.</li>
+<li><strong>Recognition decides whether the right note reaches the right drive.</strong> With the drive identity supplied, both wearers received the expected labels in every trial. When the identity came from the image, Astra reached 84.9% and Sol 81.2%, ahead of SIFT, Qwen and the detector-plus-embedding methods.</li>
+<li><strong>Three reference sheets helped identify registered drives.</strong> Correct placements rose by 10.8 percentage points for Astra and 8.9 for Sol.</li>
+<li><strong>A more precise catalog entry prevented false labels.</strong> Adding “1 TB” kept “Backup” off the unfamiliar WD in all 160 checks for both Astra and Sol.</li>
+</ul>
+<h3>Limitations</h3>
+<ul>
+<li><strong>Latency:</strong> the VLMs took about 9.5 to 13.6 seconds per recognition, while note lookup took milliseconds.</li>
+<li><strong>Hidden drives:</strong> with a drive fully under a cover, Astra identified it in 5/80 trials and Sol in 0/80. With three sheets, the drive partly behind circuit boards was identified in only 0/20 and 1/20 rounds.</li>
+<li><strong>Local model:</strong> reference sheets reduced Qwen3-VL 8B’s correct labels from 80/360 to 22/360, and no Qwen whole-photo trial had every label correct.</li>
+<li><strong>Scope of testing:</strong> one bench with a four-drive catalog. The Android app was checked on emulator captures; wearer readback and optical alignment on the physical glasses still need field validation.</li>
+</ul>
+<h3>Future work</h3>
+<ul>
+<li>Test more variations of VLMs.</li>
+<li>Field test with more real scenarios, including more drive layouts, unfamiliar lookalikes and wearer readback.</li>
+<li>Optimize inference time and latency while keeping labels on the correct object.</li>
+</ul>
+</section>
 <section id="resources"><h2>Reproduce the project</h2>
 <p>Start with the 24-view software test, then regrade the saved model replies on a CPU. The guide names the data, configuration, scoring script and expected output for each result.</p>
 <ul><li><a href="https://github.com/ahjcgit/SmartGlassProject/blob/final-submission/REPRODUCING.md">Fresh-clone installation, offline replay and dataset guide</a></li>
@@ -180,12 +202,11 @@
 <li><a href="midterm.pdf">Midterm checkpoint · November 12, 2026 (PDF)</a> · <a href="midterm-checkpoint.pptx">Editable midterm slides (PPTX)</a></li>
 <li><a href="https://github.com/ahjcgit/spatial-annotations/blob/6c3f1cfe3bff92a87d5d4288715073dedb4bc4ae/experiments/access-controlled-drives/WEB.md">Run the Alice/Bob browser experiment</a></li>
 <li><a href="https://github.com/ahjcgit/spatial-annotations/blob/6c3f1cfe3bff92a87d5d4288715073dedb4bc4ae/experiments/access-controlled-drives/GLASSES.md">Install the Android app and test the glasses</a></li>
-<li><a href="pilot.html">Earlier detector pilot · 11 trials, 229 frames</a></li></ul>
-<h3>Next steps</h3><p>Test more drive layouts and unfamiliar lookalikes in the field, measure wearer readback, and reduce inference latency while retaining correct attribution.</p></section>
+<li><a href="pilot.html">Earlier detector pilot · 11 trials, 229 frames</a></li></ul></section>
 
 <section id="team"><h2>Team contributions</h2>
 <ul><li><strong>Alex Chang</strong> designed, implemented and tested the detection-to-authorized-label pipeline and the browser and Android interfaces.</li>
-<li><strong>Thai Nguyen</strong> developed backend improvements and tested vision-language models, including the 75-request Qwen pilot and separate 2,580-call vLLM stress test.</li>
+<li><strong>Thai Nguyen</strong> worked on the system’s backend, developed improvements, and tested vision-language models, including the 75-request Qwen pilot and separate 2,580-call vLLM stress test.</li>
 <li><strong>Ryan Zdral</strong> tested vision-language models, validated results and analyzed the recognition comparisons in the final presentation.</li></ul></section>
 <p><a href="https://github.com/ahjcgit/SmartGlassProject/blob/final-submission/CONTRIBUTIONS.md">Contributions and software credits</a> · <a href="https://github.com/ahjcgit/spatial-annotations/blob/cb920cb254125c0b887d9c80295d63c46c2f762a/THIRD_PARTY_NOTICES.md">Third-party notices</a></p>
 </main><footer class="wrap">UCLA ECE M202A · Shared Spatial Annotations with Smart Glasses <span id="build-revision"><!-- build-revision --></span></footer></body></html>
